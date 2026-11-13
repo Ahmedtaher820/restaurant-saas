@@ -1,0 +1,155 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+
+  ssr: true,
+
+  modules: [
+    '@pinia/nuxt',
+    '@vueuse/nuxt/module',
+    '@nuxtjs/i18n',
+    '@nuxtjs/tailwindcss',
+    '@vite-pwa/nuxt'
+  ],
+
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      htmlAttrs: {
+        lang: 'ar',
+        dir: 'rtl'
+      },
+      charset: 'utf-8',
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/icons/icon-192.png' },
+        { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+        {
+          rel: 'preconnect',
+          href: 'https://fonts.googleapis.com'
+        },
+        {
+          rel: 'preconnect',
+          href: 'https://fonts.gstatic.com',
+          crossorigin: ''
+        },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap'
+        }
+      ],
+      meta: [
+        { name: 'theme-color', content: '#101C2C' },
+        { name: 'format-detection', content: 'telephone=no' }
+      ]
+    }
+  },
+
+  runtimeConfig: {
+    public: {
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.ae',
+      whatsappPhone: process.env.NUXT_PUBLIC_WHATSAPP_PHONE || '971500000000',
+      contactPhoneDisplay: process.env.NUXT_PUBLIC_CONTACT_PHONE_DISPLAY || '+971 50 000 0000',
+      companyAddressAr: 'القصيص، دبي',
+      companyAddressEn: 'Al Qusais, Dubai'
+    }
+  },
+
+  i18n: {
+    locales: [
+      {
+        code: 'ar',
+        language: 'ar-AE',
+        name: 'العربية',
+        dir: 'rtl',
+        file: 'ar.json'
+      },
+      {
+        code: 'en',
+        language: 'en-AE',
+        name: 'English',
+        dir: 'ltr',
+        file: 'en.json'
+      }
+    ],
+    defaultLocale: 'ar',
+    strategy: 'prefix_except_default',
+    lazy: true,
+    langDir: 'locales',
+    restructureDir: 'i18n',
+    detectBrowserLanguage: {
+      cookieKey: 'mashawirk_locale',
+      fallbackLocale: 'ar',
+      useCookie: true,
+      redirectOn: 'root'
+    },
+    baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.ae'
+  },
+
+  pinia: {
+    storesDirs: ['./stores/**']
+  },
+
+  vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          api: 'modern-compiler'
+        }
+      }
+    }
+  },
+
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Mashawirk | مشاويرك',
+      short_name: 'مشاويرك',
+      description:
+        'توصيل طرود وطلبات ومستلزمات داخل الإمارات مع توصيل دولي إلى السعودية وعمان وقطر',
+      theme_color: '#101C2C',
+      background_color: '#F5F3EF',
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      lang: 'ar',
+      dir: 'rtl',
+      start_url: '/',
+      icons: [
+        {
+          src: '/icons/icon-192.png',
+          sizes: '192x192',
+          type: 'image/png'
+        },
+        {
+          src: '/icons/icon-512.png',
+          sizes: '512x512',
+          type: 'image/png'
+        },
+        {
+          src: '/icons/icon-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable'
+        }
+      ]
+    },
+    strategies: 'generateSW',
+    workbox: {
+      navigateFallback: '/',
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']
+    },
+    client: {
+      installPrompt: true
+    },
+    devOptions: {
+      enabled: true,
+      type: 'module'
+    }
+  },
+
+  nitro: {
+    compressPublicAssets: true
+  }
+})
