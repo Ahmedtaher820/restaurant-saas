@@ -56,7 +56,7 @@ useHead({
     {
       rel: 'preload',
       as: 'image',
-      href: '/images/hero-720.webp',
+      href: '/images/hero-640.webp',
       type: 'image/webp',
       fetchpriority: 'high'
     } as Record<string, string>
@@ -98,7 +98,7 @@ const highlights = computed(() => homeStore.highlights)
           <source
             media="(max-width: 768px)"
             type="image/webp"
-            srcset="/images/hero-720.webp"
+            srcset="/images/hero-640.webp"
           >
           <source
             media="(min-width: 769px)"
@@ -106,10 +106,10 @@ const highlights = computed(() => homeStore.highlights)
             srcset="/images/hero-960.webp 1x, /images/hero-1200.webp 2x"
           >
           <img
-            src="/images/hero-720.webp"
+            src="/images/hero-640.webp"
             alt=""
-            width="720"
-            height="407"
+            width="640"
+            height="361"
             class="home-hero__image"
             loading="eager"
             fetchpriority="high"

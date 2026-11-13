@@ -78,51 +78,51 @@ export const useServicesStore = defineStore('services', () => {
       id: 'dubai',
       titleKey: 'coverage.dubai',
       descriptionKey: 'coverage.dubaiText',
-      image: '/images/coverage/dubai.jpg'
+      image: '/images/coverage/dubai-card.webp'
     },
     {
       id: 'abudhabi',
       titleKey: 'coverage.abudhabi',
       descriptionKey: 'coverage.abudhabiText',
-      image: '/images/coverage/abudhabi.jpg'
+      image: '/images/coverage/abudhabi-card.webp'
     },
     {
       id: 'sharjah',
       titleKey: 'coverage.sharjah',
       descriptionKey: 'coverage.sharjahText',
-      image: '/images/coverage/sharjah.jpg'
+      image: '/images/coverage/sharjah-card.webp'
     },
     {
       id: 'ajman',
       titleKey: 'coverage.ajman',
       descriptionKey: 'coverage.ajmanText',
-      image: '/images/coverage/ajman.jpg'
+      image: '/images/coverage/ajman-card.webp'
     },
     {
       id: 'other',
       titleKey: 'coverage.otherEmirates',
       descriptionKey: 'coverage.otherEmiratesText',
-      image: '/images/coverage/uae.jpg'
+      image: '/images/coverage/uae-card.webp'
     },
     {
       id: 'saudi',
       titleKey: 'coverage.saudi',
       descriptionKey: 'coverage.internationalNote',
-      image: '/images/coverage/saudi.jpg',
+      image: '/images/coverage/saudi-card.webp',
       international: true
     },
     {
       id: 'oman',
       titleKey: 'coverage.oman',
       descriptionKey: 'coverage.internationalNote',
-      image: '/images/coverage/oman.jpg',
+      image: '/images/coverage/oman-card.webp',
       international: true
     },
     {
       id: 'qatar',
       titleKey: 'coverage.qatar',
       descriptionKey: 'coverage.internationalNote',
-      image: '/images/coverage/qatar.jpg',
+      image: '/images/coverage/qatar-card.webp',
       international: true
     }
   ])

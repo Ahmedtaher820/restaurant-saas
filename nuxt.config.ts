@@ -9,24 +9,10 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@nuxtjs/i18n',
     '@nuxtjs/tailwindcss',
-    '@nuxt/image',
     '@vite-pwa/nuxt'
   ],
 
   css: ['~/assets/css/main.css'],
-
-  image: {
-    quality: 75,
-    format: ['webp'],
-    screens: {
-      xs: 320,
-      sm: 640,
-      md: 768,
-      lg: 1024,
-      xl: 1280
-    },
-    densities: [1]
-  },
 
   app: {
     head: {
@@ -93,7 +79,10 @@ export default defineNuxtConfig({
     build: {
       cssCodeSplit: true,
       minify: 'esbuild',
-      target: 'es2020'
+      target: 'es2020',
+      // Stop dumping every Lazy* chunk into <link rel=modulepreload> —
+      // that starves LCP on Slow 4G / PageSpeed mobile.
+      modulePreload: false
     },
     css: {
       preprocessorOptions: {
@@ -102,6 +91,23 @@ export default defineNuxtConfig({
         }
       }
     }
+  },
+
+  routeRules: {
+    '/': { prerender: true },
+    '/services': { prerender: true },
+    '/about': { prerender: true },
+    '/contact': { prerender: true },
+    '/faq': { prerender: true },
+    '/privacy': { prerender: true },
+    '/terms': { prerender: true },
+    '/en': { prerender: true },
+    '/en/services': { prerender: true },
+    '/en/about': { prerender: true },
+    '/en/contact': { prerender: true },
+    '/en/faq': { prerender: true },
+    '/en/privacy': { prerender: true },
+    '/en/terms': { prerender: true }
   },
 
   pwa: {
@@ -170,12 +176,37 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     minify: true,
     prerender: {
-      crawlLinks: false
+      crawlLinks: false,
+      routes: [
+        '/',
+        '/services',
+        '/about',
+        '/contact',
+        '/faq',
+        '/privacy',
+        '/terms',
+        '/en',
+        '/en/services',
+        '/en/about',
+        '/en/contact',
+        '/en/faq',
+        '/en/privacy',
+        '/en/terms'
+      ]
     }
   },
 
   experimental: {
     payloadExtraction: true,
-    componentIslands: true
+    componentIslands: true,
+    // Fewer speculative prefetches competing with LCP on mobile PSI
+    defaults: {
+      nuxtLink: {
+        prefetchOn: {
+          interaction: true,
+          visibility: false
+        }
+      }
+    }
   }
 })
