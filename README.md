@@ -32,6 +32,12 @@ NUXT_PUBLIC_WHATSAPP_PHONE=971500000000
 NUXT_PUBLIC_CONTACT_PHONE_DISPLAY="+971 50 000 0000"
 ```
 
+## Performance notes
+
+- Images ship as **WebP** and go through **`@nuxt/image` (NuxtImg)** with responsive `sizes` / `srcset`
+- Below-fold sections use **Lazy\*** components + `hydrate-on-visible` / `hydrate-on-idle`
+- Hero image is eager + preload (LCP); coverage / PWA screenshots are `loading="lazy"`
+
 ## Scripts
 
 - `npm run dev` — development server

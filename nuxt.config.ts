@@ -10,10 +10,25 @@ export default defineNuxtConfig({
     '@vueuse/nuxt/module',
     '@nuxtjs/i18n',
     '@nuxtjs/tailwindcss',
+    '@nuxt/image',
     '@vite-pwa/nuxt'
   ],
 
   css: ['~/assets/css/main.css'],
+
+  image: {
+    quality: 75,
+    format: ['webp'],
+    screens: {
+      xs: 320,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+      xxl: 1536
+    },
+    densities: [1, 2]
+  },
 
   app: {
     head: {
@@ -26,7 +41,28 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/png', href: '/icons/icon-192.png' },
         { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/manifest.webmanifest' }
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/cairo-arabic-400-normal.woff2',
+          crossorigin: 'anonymous'
+        },
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/cairo-arabic-700-normal.woff2',
+          crossorigin: 'anonymous'
+        },
+        {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href: '/fonts/cairo-arabic-600-normal.woff2',
+          crossorigin: 'anonymous'
+        }
       ],
       meta: [
         { name: 'theme-color', content: '#101C2C' },
@@ -137,13 +173,15 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,webmanifest}']
+      globPatterns: [
+        '**/*.{js,css,html,png,svg,ico,webp,woff2,webmanifest}'
+      ]
     },
     client: {
       installPrompt: true
     },
     devOptions: {
-      enabled: true,
+      enabled: false,
       suppressWarnings: true,
       type: 'module',
       navigateFallback: '/'
@@ -152,10 +190,14 @@ export default defineNuxtConfig({
 
   nitro: {
     compressPublicAssets: true,
-    minify: true
+    minify: true,
+    prerender: {
+      crawlLinks: false
+    }
   },
 
   experimental: {
-    payloadExtraction: true
+    payloadExtraction: true,
+    componentIslands: true
   }
 })

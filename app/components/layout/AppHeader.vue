@@ -93,13 +93,16 @@ const closeMenu = () => {
   <header class="app-header">
     <div class="app-header__inner">
       <NuxtLink :to="localePath('/')" class="app-header__brand" @click="closeMenu">
-        <img
-          src="/icons/icon-192.png"
+        <NuxtImg
+          src="/icons/icon-192.webp"
           width="40"
           height="40"
           alt="Mashawirk"
           class="app-header__logo"
-        >
+          format="webp"
+          loading="eager"
+          densities="x1"
+        />
         <span>{{ t('brand.name') }}</span>
       </NuxtLink>
 

@@ -54,7 +54,7 @@ const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
     platform: 'android',
     titleKey: 'pwa.androidTitle',
     hintKey: 'pwa.androidHint',
-    image: '/images/pwa/android-steps.jpg',
+    image: '/images/pwa/android-steps.webp',
     imageAltKey: 'pwa.androidImageAlt',
     steps: [
       { textKey: 'pwa.androidStep1' },
@@ -66,7 +66,7 @@ const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
     platform: 'ios',
     titleKey: 'pwa.iosTitle',
     hintKey: 'pwa.iosHint',
-    image: '/images/pwa/ios-steps.jpg',
+    image: '/images/pwa/ios-steps.webp',
     imageAltKey: 'pwa.iosImageAlt',
     steps: [
       { textKey: 'pwa.iosStep1' },
@@ -78,7 +78,7 @@ const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
     platform: 'mac',
     titleKey: 'pwa.macTitle',
     hintKey: 'pwa.macHint',
-    image: '/images/pwa/mac-steps.jpg',
+    image: '/images/pwa/mac-steps.webp',
     imageAltKey: 'pwa.macImageAlt',
     steps: [
       { textKey: 'pwa.macStep1' },
@@ -90,7 +90,7 @@ const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
     platform: 'windows',
     titleKey: 'pwa.windowsTitle',
     hintKey: 'pwa.windowsHint',
-    image: '/images/pwa/windows-steps.jpg',
+    image: '/images/pwa/windows-steps.webp',
     imageAltKey: 'pwa.windowsImageAlt',
     steps: [
       { textKey: 'pwa.windowsStep1' },
@@ -102,7 +102,7 @@ const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
     platform: 'other',
     titleKey: 'pwa.desktopTitle',
     hintKey: 'pwa.desktopHint',
-    image: '/images/pwa/windows-steps.jpg',
+    image: '/images/pwa/windows-steps.webp',
     imageAltKey: 'pwa.desktopImageAlt',
     steps: [
       { textKey: 'pwa.desktopStep1' },
@@ -193,13 +193,16 @@ const onBackdropClick = () => {
       <p>{{ t(activeGuide.hintKey) }}</p>
 
       <figure class="pwa-install-guide__figure">
-        <img
+        <NuxtImg
           :src="activeGuide.image"
           :alt="t(activeGuide.imageAltKey)"
           width="1280"
           height="720"
+          format="webp"
           loading="lazy"
-        >
+          sizes="(max-width: 640px) 100vw, 512px"
+          densities="x1 x2"
+        />
       </figure>
 
       <ol>

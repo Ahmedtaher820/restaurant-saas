@@ -9,9 +9,8 @@
  **** Section Imports Components ******
  **************************************/
 //#region Imports Components
-import HomeBookingForm from '~/components/home/HomeBookingForm.vue'
-import ServiceCard from '~/components/shared/ServiceCard.vue'
 import WhatsAppButton from '~/components/shared/WhatsAppButton.vue'
+// ServiceCard + booking form: Lazy* below the fold
 //#endregion
 
 /***************************************
@@ -97,14 +96,18 @@ const services = computed(() => servicesStore.allServices)
     </header>
 
     <div class="services-page__grid">
-      <ServiceCard
+      <LazyServiceCard
         v-for="service in services"
         :key="service.id"
         :service="service"
+        hydrate-on-visible
       />
     </div>
 
-    <HomeBookingForm class="services-page__form" />
+    <LazyHomeBookingForm
+      class="services-page__form"
+      hydrate-on-visible
+    />
   </div>
 </template>
 

@@ -9,16 +9,8 @@
  **** Section Imports Components ******
  **************************************/
 //#region Imports Components
-import HomeBookingForm from '~/components/home/HomeBookingForm.vue'
-import HomeCoverageSection from '~/components/home/HomeCoverageSection.vue'
-import HomeFeaturesSection from '~/components/home/HomeFeaturesSection.vue'
 import HomeHeroSection from '~/components/home/HomeHeroSection.vue'
-import HomeServicesSection from '~/components/home/HomeServicesSection.vue'
-import HomeStepsSection from '~/components/home/HomeStepsSection.vue'
-import HomeWhatsappBand from '~/components/home/HomeWhatsappBand.vue'
-import HomeWhySection from '~/components/home/HomeWhySection.vue'
-import InquiryStrip from '~/components/shared/InquiryStrip.vue'
-import PwaInstallSection from '~/components/shared/PwaInstallSection.vue'
+// Below-fold: Lazy* + hydrate-on-visible (SSR HTML stays, JS waits)
 //#endregion
 
 /***************************************
@@ -95,19 +87,24 @@ useSeoPage(
     <HomeHeroSection />
 
     <div class="home-page__stack">
-      <HomeWhySection />
-      <HomeFeaturesSection />
-      <HomeStepsSection />
-      <HomeServicesSection />
-
-      <PwaInstallSection class="reveal-on-scroll" />
-
-      <HomeCoverageSection />
-
-      <InquiryStrip class="reveal-on-scroll" />
-      <HomeWhatsappBand class="reveal-on-scroll" />
-
-      <HomeBookingForm />
+      <LazyHomeWhySection hydrate-on-visible />
+      <LazyHomeFeaturesSection hydrate-on-visible />
+      <LazyHomeStepsSection hydrate-on-visible />
+      <LazyHomeServicesSection hydrate-on-visible />
+      <LazyPwaInstallSection
+        class="reveal-on-scroll"
+        hydrate-on-visible
+      />
+      <LazyHomeCoverageSection hydrate-on-visible />
+      <LazyInquiryStrip
+        class="reveal-on-scroll"
+        hydrate-on-visible
+      />
+      <LazyHomeWhatsappBand
+        class="reveal-on-scroll"
+        hydrate-on-visible
+      />
+      <LazyHomeBookingForm hydrate-on-visible />
     </div>
   </div>
 </template>

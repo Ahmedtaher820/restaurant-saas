@@ -96,13 +96,16 @@ onMounted(() => {
 <template>
   <section class="pwa-install-section" aria-labelledby="pwa-install-title">
     <div class="pwa-install-section__content">
-      <img
+      <NuxtImg
         class="pwa-install-section__icon"
-        src="/icons/icon-192.png"
+        src="/icons/icon-192.webp"
         width="72"
         height="72"
         alt="Mashawirk"
-      >
+        format="webp"
+        loading="lazy"
+        densities="x1 x2"
+      />
 
       <div>
         <h2 id="pwa-install-title" class="pwa-install-section__title">

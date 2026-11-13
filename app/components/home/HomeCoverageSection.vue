@@ -90,7 +90,18 @@ const coverageItems = computed(() => servicesStore.coverageItems)
         class="home-coverage__card reveal-on-scroll"
         :class="{ 'home-coverage__card--intl': item.international }"
       >
-        <img :src="item.image" :alt="t(item.titleKey)" width="640" height="360" loading="lazy">
+        <NuxtImg
+          :src="item.image"
+          :alt="t(item.titleKey)"
+          width="640"
+          height="360"
+          format="webp"
+          quality="70"
+          loading="lazy"
+          widths="320 480 640"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 280px"
+          densities="x1"
+        />
         <div class="home-coverage__panel">
           <h3>{{ t(item.titleKey) }}</h3>
           <p>{{ t(item.descriptionKey) }}</p>

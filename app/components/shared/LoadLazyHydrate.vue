@@ -24,8 +24,10 @@ import type { LoadLazyHydrateProps } from '~/interfaces/lazyHydrate'
 //#region Props
 const props = withDefaults(defineProps<LoadLazyHydrateProps>(), {
   clientOnly: true,
-  margin: '320px',
-  tag: 'div'
+  margin: '240px',
+  tag: 'div',
+  minHeight: '8rem',
+  failsafeMs: 8000
 })
 //#endregion
 
@@ -54,6 +56,13 @@ const { bindReveal } = useRevealOnScroll()
  **** Section Computed Variables  ******
  **************************************/
 //#region Computed
+const placeholderStyle = computed(() =>
+  shouldRender.value
+    ? undefined
+    : {
+        minHeight: props.minHeight
+      }
+)
 //#endregion
 
 /***************************************
@@ -80,7 +89,6 @@ onMounted(() => {
     return
   }
 
-  // Render soon enough that users never stare at an empty section.
   if (!rootEl.value || typeof IntersectionObserver === 'undefined') {
     shouldRender.value = true
     return
@@ -100,13 +108,13 @@ onMounted(() => {
 
   observer.observe(rootEl.value)
 
-  // Absolute failsafe so content never stays blank.
-  window.setTimeout(() => {
+  const failsafe = window.setTimeout(() => {
     shouldRender.value = true
     observer.disconnect()
-  }, 1200)
+  }, props.failsafeMs)
 
   onBeforeUnmount(() => {
+    window.clearTimeout(failsafe)
     observer.disconnect()
   })
 })
@@ -120,13 +128,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <component :is="tag" ref="rootEl" class="load-lazy-hydrate">
+  <component
+    :is="tag"
+    ref="rootEl"
+    class="load-lazy-hydrate"
+    :style="placeholderStyle"
+  >
     <slot v-if="shouldRender" />
   </component>
 </template>
 
 <style scoped lang="scss">
 .load-lazy-hydrate {
-  @apply w-full min-h-[1px];
+  @apply w-full;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 12rem;
 }
 </style>

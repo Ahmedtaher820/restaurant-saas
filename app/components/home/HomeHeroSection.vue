@@ -82,14 +82,21 @@ const highlights = computed(() => homeStore.highlights)
   <section class="home-hero">
     <div class="home-hero__media" aria-hidden="true">
       <div class="home-hero__media-frame">
-        <img
-          src="/images/hero-delivery.jpg"
+        <NuxtImg
+          src="/images/hero-delivery.webp"
           alt=""
-          width="1264"
-          height="848"
+          width="960"
+          height="644"
           class="home-hero__image"
+          format="webp"
+          quality="70"
+          loading="eager"
           fetchpriority="high"
-        >
+          preload
+          widths="360 480 640 800 960"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 560px"
+          densities="x1"
+        />
       </div>
     </div>
 
@@ -161,7 +168,8 @@ const highlights = computed(() => homeStore.highlights)
   }
 
   &__title {
-    @apply mb-4 text-3xl font-bold leading-tight md:text-5xl;
+    @apply mb-4 text-3xl font-bold leading-[1.25] md:text-5xl;
+    text-wrap: balance;
   }
 
   &__text {

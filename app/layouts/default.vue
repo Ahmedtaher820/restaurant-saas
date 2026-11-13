@@ -9,11 +9,8 @@
  **** Section Imports Components *******
  **************************************/
 //#region Imports Components
-import AppFooter from '~/components/layout/AppFooter.vue'
 import AppHeader from '~/components/layout/AppHeader.vue'
-import PwaInstallGuide from '~/components/shared/PwaInstallGuide.vue'
-import StickyMobileCta from '~/components/shared/StickyMobileCta.vue'
-import WhatsAppFab from '~/components/shared/WhatsAppFab.vue'
+// Footer / FAB / guide use Lazy* hydration strategies
 //#endregion
 
 /***************************************
@@ -90,10 +87,13 @@ onMounted(() => {
       <slot />
     </main>
 
-    <AppFooter />
-    <StickyMobileCta />
-    <WhatsAppFab />
-    <PwaInstallGuide />
+    <LazyAppFooter hydrate-on-visible />
+
+    <ClientOnly>
+      <LazyStickyMobileCta hydrate-on-idle />
+      <LazyWhatsAppFab hydrate-on-idle />
+      <LazyPwaInstallGuide hydrate-on-idle />
+    </ClientOnly>
   </div>
 </template>
 
