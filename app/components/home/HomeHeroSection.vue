@@ -83,19 +83,19 @@ const highlights = computed(() => homeStore.highlights)
     <div class="home-hero__media" aria-hidden="true">
       <div class="home-hero__media-frame">
         <NuxtImg
-          src="/images/hero-delivery.webp"
+          src="/images/hero-delivery.jpg"
           alt=""
-          width="960"
-          height="644"
+          width="1920"
+          height="1086"
           class="home-hero__image"
           format="webp"
-          quality="70"
+          quality="88"
           loading="eager"
           fetchpriority="high"
           preload
-          widths="360 480 640 800 960"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 560px"
-          densities="x1"
+          widths="480 640 800 960 1280 1600 1920"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 720px"
+          densities="x1 x2"
         />
       </div>
     </div>

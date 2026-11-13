@@ -93,14 +93,14 @@ const coverageItems = computed(() => servicesStore.coverageItems)
         <NuxtImg
           :src="item.image"
           :alt="t(item.titleKey)"
-          width="640"
-          height="360"
+          width="1264"
+          height="848"
           format="webp"
-          quality="70"
+          quality="88"
           loading="lazy"
-          widths="320 480 640"
-          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 280px"
-          densities="x1"
+          widths="400 640 800 1000 1264"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 360px"
+          densities="x1 x2"
         />
         <div class="home-coverage__panel">
           <h3>{{ t(item.titleKey) }}</h3>
@@ -132,8 +132,9 @@ const coverageItems = computed(() => servicesStore.coverageItems)
   &__card {
     @apply overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-soft transition duration-300;
 
-    img {
-      @apply h-36 w-full object-cover transition duration-500;
+    img,
+    :deep(img) {
+      @apply h-44 w-full object-cover transition duration-500 sm:h-48;
     }
 
     &:hover img {

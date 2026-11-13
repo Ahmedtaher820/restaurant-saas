@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   image: {
-    quality: 75,
+    quality: 88,
     format: ['webp'],
     screens: {
       xs: 320,
@@ -25,7 +25,8 @@ export default defineNuxtConfig({
       md: 768,
       lg: 1024,
       xl: 1280,
-      xxl: 1536
+      xxl: 1536,
+      '2xl': 1920
     },
     densities: [1, 2]
   },
