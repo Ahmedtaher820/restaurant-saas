@@ -24,7 +24,7 @@ import type { LoadLazyHydrateProps } from '~/interfaces/lazyHydrate'
 //#region Props
 const props = withDefaults(defineProps<LoadLazyHydrateProps>(), {
   clientOnly: true,
-  margin: '200px',
+  margin: '320px',
   tag: 'div'
 })
 //#endregion
@@ -41,6 +41,7 @@ const props = withDefaults(defineProps<LoadLazyHydrateProps>(), {
 //#region Variables
 const shouldRender = ref(!props.clientOnly)
 const rootEl = ref<HTMLElement | null>(null)
+const { bindReveal } = useRevealOnScroll()
 //#endregion
 
 /***************************************
@@ -59,6 +60,14 @@ const rootEl = ref<HTMLElement | null>(null)
  **** Section Watchers *****************
  **************************************/
 //#region Watchers
+watch(shouldRender, async (value) => {
+  if (!value) {
+    return
+  }
+
+  await nextTick()
+  bindReveal(rootEl.value)
+})
 //#endregion
 
 /***************************************
@@ -71,6 +80,7 @@ onMounted(() => {
     return
   }
 
+  // Render soon enough that users never stare at an empty section.
   if (!rootEl.value || typeof IntersectionObserver === 'undefined') {
     shouldRender.value = true
     return
@@ -89,6 +99,12 @@ onMounted(() => {
   )
 
   observer.observe(rootEl.value)
+
+  // Absolute failsafe so content never stays blank.
+  window.setTimeout(() => {
+    shouldRender.value = true
+    observer.disconnect()
+  }, 1200)
 
   onBeforeUnmount(() => {
     observer.disconnect()
@@ -111,6 +127,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .load-lazy-hydrate {
-  @apply w-full;
+  @apply w-full min-h-[1px];
 }
 </style>

@@ -18,7 +18,6 @@ import HomeStepsSection from '~/components/home/HomeStepsSection.vue'
 import HomeWhatsappBand from '~/components/home/HomeWhatsappBand.vue'
 import HomeWhySection from '~/components/home/HomeWhySection.vue'
 import InquiryStrip from '~/components/shared/InquiryStrip.vue'
-import LoadLazyHydrate from '~/components/shared/LoadLazyHydrate.vue'
 import PwaInstallSection from '~/components/shared/PwaInstallSection.vue'
 //#endregion
 
@@ -101,20 +100,14 @@ useSeoPage(
       <HomeStepsSection />
       <HomeServicesSection />
 
-      <LoadLazyHydrate :client-only="true" margin="250px">
-        <PwaInstallSection />
-      </LoadLazyHydrate>
+      <PwaInstallSection class="reveal-on-scroll" />
 
-      <LoadLazyHydrate :client-only="true" margin="250px">
-        <HomeCoverageSection />
-      </LoadLazyHydrate>
+      <HomeCoverageSection />
 
-      <InquiryStrip />
-      <HomeWhatsappBand />
+      <InquiryStrip class="reveal-on-scroll" />
+      <HomeWhatsappBand class="reveal-on-scroll" />
 
-      <LoadLazyHydrate :client-only="true" margin="200px">
-        <HomeBookingForm />
-      </LoadLazyHydrate>
+      <HomeBookingForm />
     </div>
   </div>
 </template>
