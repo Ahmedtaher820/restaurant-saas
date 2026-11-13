@@ -106,7 +106,7 @@ const items = computed(() => [
   @apply min-h-[50vh];
 
   h1 {
-    @apply mb-6 text-3xl font-bold text-[var(--color-text)];
+    @apply mb-6 text-3xl font-semibold text-[var(--color-text)];
   }
 
   &__list {
@@ -117,7 +117,7 @@ const items = computed(() => [
     @apply rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-soft;
 
     h2 {
-      @apply mb-2 text-lg font-bold text-[var(--color-text)];
+      @apply mb-2 text-lg font-semibold text-[var(--color-text)];
     }
 
     p {

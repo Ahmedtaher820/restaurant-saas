@@ -240,7 +240,7 @@ const onBackdropClick = () => {
     @apply max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[var(--color-surface)] p-5 text-[var(--color-text)] shadow-soft;
 
     h3 {
-      @apply mb-2 text-xl font-bold;
+      @apply mb-2 text-xl font-semibold;
     }
 
     > p {

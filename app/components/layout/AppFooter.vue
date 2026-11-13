@@ -144,7 +144,7 @@ const address = computed(() =>
   }
 
   &__brand {
-    @apply mb-3 text-xl font-bold text-gold;
+    @apply mb-3 text-xl font-semibold text-gold;
   }
 
   &__blurb {

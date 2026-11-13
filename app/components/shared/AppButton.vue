@@ -138,7 +138,7 @@ const onClick = (event: MouseEvent) => {
 <style scoped lang="scss">
 .app-button,
 .app-button-link {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl font-medium transition duration-200;
   @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold;
 }
 

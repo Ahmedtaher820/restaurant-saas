@@ -116,7 +116,7 @@ const services = computed(() => servicesStore.allServices)
     @apply mb-8 flex flex-col gap-5 rounded-3xl bg-navy p-6 text-ivory md:flex-row md:items-center md:justify-between md:p-8;
 
     h1 {
-      @apply mb-3 text-3xl font-bold;
+      @apply mb-3 text-3xl font-semibold;
     }
 
     p {

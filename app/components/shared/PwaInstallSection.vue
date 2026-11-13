@@ -145,7 +145,7 @@ onMounted(() => {
   }
 
   &__title {
-    @apply mb-2 text-2xl font-bold text-[var(--color-text)];
+    @apply mb-2 text-2xl font-semibold text-[var(--color-text)];
   }
 
   &__text {

@@ -100,7 +100,7 @@ const address = computed(() =>
   @apply flex flex-col gap-5 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-soft md:flex-row md:items-center md:justify-between md:p-8;
 
   &__title {
-    @apply mb-2 text-2xl font-bold text-[var(--color-text)];
+    @apply mb-2 text-2xl font-semibold text-[var(--color-text)];
   }
 
   &__text,

@@ -192,7 +192,7 @@ const focusItems = [
     @apply rounded-[2rem] bg-navy p-6 text-ivory md:p-10;
 
     h1 {
-      @apply mb-4 text-3xl font-bold md:text-5xl;
+      @apply mb-4 text-3xl font-semibold md:text-5xl;
     }
 
     > p:last-child {
@@ -216,7 +216,7 @@ const focusItems = [
     }
 
     h2 {
-      @apply mb-3 text-xl font-bold text-[var(--color-text)];
+      @apply mb-3 text-xl font-semibold text-[var(--color-text)];
     }
 
     p {
@@ -226,7 +226,7 @@ const focusItems = [
 
   &__values {
     h2 {
-      @apply mb-4 text-2xl font-bold text-[var(--color-text)];
+      @apply mb-4 text-2xl font-semibold text-[var(--color-text)];
     }
   }
 
@@ -254,7 +254,7 @@ const focusItems = [
     }
 
     h2 {
-      @apply mb-3 text-xl font-bold text-[var(--color-text)];
+      @apply mb-3 text-xl font-semibold text-[var(--color-text)];
     }
 
     ul {
@@ -274,7 +274,7 @@ const focusItems = [
     @apply flex flex-col gap-5 rounded-[2rem] bg-navy p-6 text-ivory md:flex-row md:items-center md:justify-between md:p-8;
 
     h2 {
-      @apply mb-2 text-2xl font-bold;
+      @apply mb-2 text-2xl font-semibold;
     }
 
     p {

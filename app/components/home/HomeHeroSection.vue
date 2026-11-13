@@ -184,15 +184,15 @@ const highlights = computed(() => homeStore.highlights)
   }
 
   &__eyebrow {
-    @apply mb-3 min-h-[1.25rem] text-sm font-semibold text-gold;
+    @apply mb-3 min-h-[1.25rem] text-sm font-medium text-gold;
   }
 
   &__title {
-    @apply mb-4 text-3xl font-bold leading-[1.3] md:text-5xl;
+    @apply mb-4 text-3xl font-semibold leading-[1.35] md:text-5xl;
   }
 
   &__text {
-    @apply mb-6 max-w-xl text-sm leading-8 text-ivory/80 md:text-base;
+    @apply mb-6 max-w-xl text-sm font-normal leading-8 text-ivory/80 md:text-base;
   }
 
   &__actions {
@@ -214,15 +214,15 @@ const highlights = computed(() => homeStore.highlights)
   }
 
   &__number {
-    @apply text-lg font-bold text-gold;
+    @apply text-lg font-semibold text-gold;
   }
 
   h2 {
-    @apply text-base font-bold;
+    @apply text-base font-semibold;
   }
 
   p {
-    @apply text-sm text-ivory/75;
+    @apply text-sm font-normal leading-7 text-ivory/75;
   }
 }
 </style>

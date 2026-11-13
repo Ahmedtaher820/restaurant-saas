@@ -88,7 +88,7 @@ const features = computed(() => homeStore.features)
 <style scoped lang="scss">
 .home-features {
   h2 {
-    @apply mb-6 text-2xl font-bold text-[var(--color-text)] md:text-3xl;
+    @apply mb-6 text-2xl font-semibold text-[var(--color-text)] md:text-3xl;
   }
 
   &__grid {
@@ -99,7 +99,7 @@ const features = computed(() => homeStore.features)
     @apply rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-soft;
 
     h3 {
-      @apply mb-2 text-lg font-bold text-[var(--color-text)];
+      @apply mb-2 text-lg font-semibold text-[var(--color-text)];
     }
 
     p {

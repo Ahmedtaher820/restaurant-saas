@@ -97,7 +97,7 @@ const steps = computed(() => homeStore.steps)
   }
 
   h2 {
-    @apply text-2xl font-bold text-[var(--color-text)] md:text-3xl;
+    @apply text-2xl font-semibold text-[var(--color-text)] md:text-3xl;
   }
 
   &__grid {
@@ -112,7 +112,7 @@ const steps = computed(() => homeStore.steps)
     }
 
     h3 {
-      @apply mb-2 text-lg font-bold;
+      @apply mb-2 text-lg font-semibold;
     }
 
     p {

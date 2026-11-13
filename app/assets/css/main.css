@@ -8,34 +8,75 @@
   --color-gold: #c5a46d;
   --color-ivory: #f5f3ef;
   --color-white: #ffffff;
-  --color-bg: #f5f3ef;
+  --color-bg: #f7f5f1;
   --color-surface: #ffffff;
-  --color-text: #101c2c;
-  --color-text-muted: #1c3448;
-  --color-border: rgba(16, 28, 44, 0.12);
+  --color-text: #1a2433;
+  --color-text-muted: #4a5568;
+  --color-border: rgba(16, 28, 44, 0.1);
   --container-max: 90rem;
+  --font-body: 400;
+  --font-heading: 600;
+  --leading-body: 1.8;
 }
 
 html.dark {
   --color-bg: #101c2c;
   --color-surface: #1c3448;
-  --color-text: #f5f3ef;
-  --color-text-muted: rgba(245, 243, 239, 0.78);
+  --color-text: #f0eeea;
+  --color-text-muted: rgba(245, 243, 239, 0.72);
   --color-border: rgba(245, 243, 239, 0.14);
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  /* Cairo loads deferred (optional). First paint uses Tahoma — no font CLS. */
-  font-family: Cairo, Tahoma, "Segoe UI", "Noto Naskh Arabic", Arial, sans-serif;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  /* Soft stack: Cairo when ready, else comfortable system Arabic */
+  font-family: Cairo, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  font-weight: var(--font-body);
+  line-height: var(--leading-body);
+  letter-spacing: 0.01em;
+  font-synthesis: none; /* prevent faux-bold that looks harsh */
+}
+
+p,
+li,
+label,
+input,
+textarea,
+select {
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: var(--font-heading);
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* Soften Tailwind weight utilities site-wide (eye comfort) */
+.font-bold {
+  font-weight: 600 !important;
+}
+
+.font-semibold {
+  font-weight: 500 !important;
+}
+
+.font-medium {
+  font-weight: 500 !important;
 }
 
 :focus-visible {
@@ -66,7 +107,7 @@ button.app-button--ghost,
   background: var(--color-gold);
   color: var(--color-navy);
   padding: 0.75rem 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .skip-link:focus {

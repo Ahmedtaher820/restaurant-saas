@@ -19,12 +19,13 @@ export default defineNuxtPlugin(() => {
     document.head.appendChild(link)
   }
 
+  // Slightly earlier so reading feels soft, still after LCP
   const schedule = () => {
-    window.setTimeout(inject, 5000)
+    window.setTimeout(inject, 1800)
   }
 
   if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(schedule, { timeout: 8000 })
+    window.requestIdleCallback(schedule, { timeout: 2500 })
   } else {
     window.addEventListener('load', schedule, { once: true })
   }

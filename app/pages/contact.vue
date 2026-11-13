@@ -102,7 +102,7 @@ useSeoPage(
     @apply rounded-3xl bg-navy p-6 text-ivory md:p-8;
 
     h1 {
-      @apply mb-3 text-3xl font-bold;
+      @apply mb-3 text-3xl font-semibold;
     }
 
     p {

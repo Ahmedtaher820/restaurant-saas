@@ -92,7 +92,7 @@ useSeoPage(
   @apply min-h-[40vh] rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-soft md:p-10;
 
   h1 {
-    @apply mb-4 text-3xl font-bold text-[var(--color-text)];
+    @apply mb-4 text-3xl font-semibold text-[var(--color-text)];
   }
 
   p {

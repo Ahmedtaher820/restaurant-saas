@@ -83,7 +83,7 @@ const { t } = useI18n()
   @apply flex flex-col gap-5 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-soft md:flex-row md:items-center md:justify-between md:p-8;
 
   h2 {
-    @apply mb-3 text-2xl font-bold text-[var(--color-text)] md:text-3xl;
+    @apply mb-3 text-2xl font-semibold text-[var(--color-text)] md:text-3xl;
   }
 
   p {

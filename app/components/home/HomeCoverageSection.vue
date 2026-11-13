@@ -117,7 +117,7 @@ const coverageItems = computed(() => servicesStore.coverageItems)
     @apply mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between;
 
     h2 {
-      @apply mb-2 text-2xl font-bold text-[var(--color-text)] md:text-3xl;
+      @apply mb-2 text-2xl font-semibold text-[var(--color-text)] md:text-3xl;
     }
 
     p {

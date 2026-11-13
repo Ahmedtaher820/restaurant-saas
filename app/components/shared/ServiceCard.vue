@@ -126,7 +126,7 @@ const message = computed(() => t(props.service.whatsappMessageKey))
   }
 
   &__title {
-    @apply mb-2 text-lg font-bold text-[var(--color-text)];
+    @apply mb-2 text-lg font-semibold text-[var(--color-text)];
   }
 
   &__description {

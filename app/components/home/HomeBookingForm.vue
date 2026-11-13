@@ -198,7 +198,7 @@ const submitToWhatsapp = () => {
 
   &__intro {
     h2 {
-      @apply mb-3 text-2xl font-bold text-[var(--color-text)];
+      @apply mb-3 text-2xl font-semibold text-[var(--color-text)];
     }
 
     p {

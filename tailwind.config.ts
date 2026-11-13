@@ -27,8 +27,14 @@ export default {
         }
       },
       fontFamily: {
-        cairo: ['Cairo', 'sans-serif'],
-        manrope: ['Manrope', 'sans-serif']
+        cairo: ['Cairo', 'Segoe UI', 'Tahoma', 'sans-serif']
+      },
+      fontWeight: {
+        // Keep Tailwind names but softer numeric weights for Arabic comfort
+        medium: '500',
+        semibold: '500',
+        bold: '600',
+        extrabold: '600'
       },
       boxShadow: {
         soft: '0 10px 30px rgba(16, 28, 44, 0.08)'
