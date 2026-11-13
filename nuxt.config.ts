@@ -140,18 +140,22 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,webmanifest}']
     },
     client: {
-      installPrompt: true,
-      periodicSyncForUpdates: 3600
+      installPrompt: true
     },
     devOptions: {
-      // Keep PWA off in local/dev preview to avoid broken SW registration hangs.
-      enabled: false,
+      enabled: true,
       suppressWarnings: true,
-      type: 'module'
+      type: 'module',
+      navigateFallback: '/'
     }
   },
 
   nitro: {
-    compressPublicAssets: true
+    compressPublicAssets: true,
+    minify: true
+  },
+
+  experimental: {
+    payloadExtraction: true
   }
 })

@@ -42,7 +42,7 @@ const props = withDefaults(defineProps<PwaInstallButtonProps>(), {
  **************************************/
 //#region Variables
 const { t } = useI18n()
-const { state, promptInstall } = usePwaInstall()
+const { state, isInstalling, promptInstall } = usePwaInstall()
 //#endregion
 
 /***************************************
@@ -60,10 +60,16 @@ const label = computed(() => {
     return t('actions.installed')
   }
 
+  if (isInstalling.value) {
+    return t('actions.installApp')
+  }
+
   return t(props.labelKey)
 })
 
-const disabled = computed(() => state.value === 'installed')
+const disabled = computed(
+  () => state.value === 'installed' || isInstalling.value
+)
 //#endregion
 
 /***************************************
@@ -96,7 +102,7 @@ const onInstallClick = async () => {
     :block="block"
     :disabled="disabled"
     :aria-label="label"
-    @click="onInstallClick"
+    @click.stop.prevent="onInstallClick"
   />
 </template>
 

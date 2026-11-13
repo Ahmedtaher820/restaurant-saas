@@ -11,6 +11,7 @@
 //#region Imports Components
 import AppFooter from '~/components/layout/AppFooter.vue'
 import AppHeader from '~/components/layout/AppHeader.vue'
+import PwaInstallGuide from '~/components/shared/PwaInstallGuide.vue'
 import StickyMobileCta from '~/components/shared/StickyMobileCta.vue'
 import WhatsAppFab from '~/components/shared/WhatsAppFab.vue'
 //#endregion
@@ -92,6 +93,7 @@ onMounted(() => {
     <AppFooter />
     <StickyMobileCta />
     <WhatsAppFab />
+    <PwaInstallGuide />
   </div>
 </template>
 

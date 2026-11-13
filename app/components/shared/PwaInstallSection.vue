@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<PwaInstallSectionProps>(), {
  **************************************/
 //#region Variables
 const { t } = useI18n()
-const { showIosGuide, closeIosGuide, isIos } = usePwaInstall()
+const { isIos } = usePwaInstall()
 //#endregion
 
 /***************************************
@@ -109,25 +109,7 @@ const description = computed(() => t(props.descriptionKey))
       </div>
     </div>
 
-    <div
-      v-if="showIosGuide"
-      class="pwa-install-section__ios"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('pwa.iosTitle')"
-    >
-      <h3>{{ t('pwa.iosTitle') }}</h3>
-      <p>{{ t('pwa.androidHint') }}</p>
-      <ol>
-        <li>{{ t('pwa.iosStep1') }}</li>
-        <li>{{ t('pwa.iosStep2') }}</li>
-        <li>{{ t('pwa.iosStep3') }}</li>
-      </ol>
-      <button type="button" class="pwa-install-section__close" @click="closeIosGuide">
-        OK
-      </button>
-    </div>
-  </section>
+    </section>
 </template>
 
 <style scoped lang="scss">
