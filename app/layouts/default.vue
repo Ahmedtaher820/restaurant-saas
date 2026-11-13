@@ -10,7 +10,8 @@
  **************************************/
 //#region Imports Components
 import AppHeader from '~/components/layout/AppHeader.vue'
-// Footer / FAB / guide use Lazy* hydration strategies
+import PwaInstallGuide from '~/components/shared/PwaInstallGuide.vue'
+// Footer / FAB stay Lazy*; install guide must be eager so the modal can open
 //#endregion
 
 /***************************************
@@ -92,7 +93,10 @@ onMounted(() => {
     <ClientOnly>
       <LazyStickyMobileCta hydrate-on-idle />
       <LazyWhatsAppFab hydrate-on-idle />
-      <LazyPwaInstallGuide hydrate-on-idle />
+    </ClientOnly>
+
+    <ClientOnly>
+      <PwaInstallGuide />
     </ClientOnly>
   </div>
 </template>

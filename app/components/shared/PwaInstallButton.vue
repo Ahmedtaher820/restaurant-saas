@@ -67,9 +67,8 @@ const label = computed(() => {
   return t(props.labelKey)
 })
 
-const disabled = computed(
-  () => state.value === 'installed' || isInstalling.value
-)
+// Never permanently disable — users may still need the how-to guide
+const disabled = computed(() => isInstalling.value)
 //#endregion
 
 /***************************************
@@ -102,7 +101,7 @@ const onInstallClick = async () => {
     :block="block"
     :disabled="disabled"
     :aria-label="label"
-    @click.stop.prevent="onInstallClick"
+    @click.stop="onInstallClick"
   />
 </template>
 

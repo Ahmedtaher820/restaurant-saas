@@ -50,6 +50,26 @@ const detectPlatform = (): PwaDevicePlatform => {
   return 'other'
 }
 
+const withTimeout = async <T>(
+  promise: Promise<T>,
+  ms: number
+): Promise<T | null> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), ms)
+      })
+    ])
+  } finally {
+    if (timer) {
+      clearTimeout(timer)
+    }
+  }
+}
+
 export const usePwaInstall = () => {
   const state = useState<PwaInstallState>('pwa-install-state', () => 'idle')
   const deferredPrompt = useState<BeforeInstallPromptEvent | null>(
@@ -81,7 +101,7 @@ export const usePwaInstall = () => {
       'standalone' in navigator &&
       Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
 
-    return media || iosStandalone || Boolean(pwa.value?.isPWAInstalled)
+    return media || iosStandalone
   })
 
   const isIos = computed(() => devicePlatform.value === 'ios')
@@ -93,15 +113,13 @@ export const usePwaInstall = () => {
       devicePlatform.value === 'other'
   )
 
-  // Back-compat alias used by existing components.
   const showIosGuide = showInstallGuide
 
   const canInstall = computed(
     () =>
       Boolean(pwa.value?.showInstallPrompt) ||
-      state.value === 'available' ||
-      state.value === 'ios-manual' ||
-      state.value === 'unsupported'
+      Boolean(deferredPrompt.value) ||
+      state.value === 'available'
   )
 
   const refreshDevicePlatform = () => {
@@ -153,7 +171,6 @@ export const usePwaInstall = () => {
       event.preventDefault()
       deferredPrompt.value = event as BeforeInstallPromptEvent
       state.value = 'available'
-      showInstallGuide.value = false
     })
 
     window.addEventListener('appinstalled', () => {
@@ -166,22 +183,24 @@ export const usePwaInstall = () => {
     detectState()
   }
 
+  /**
+   * Always open the device how-to guide (screenshots + steps).
+   * Native Chromium prompt is best-effort and must never block the guide
+   * (headless / some desktops hang on prompt()/userChoice).
+   */
   const promptInstall = async () => {
     if (!import.meta.client || isInstalling.value) {
       return
     }
 
     detectState()
+    openInstallGuide()
 
-    if (state.value === 'installed' || isStandalone.value) {
-      state.value = 'installed'
+    if (isIos.value || isStandalone.value) {
       return
     }
 
-    // iOS never supports programmatic install prompt.
-    if (isIos.value) {
-      state.value = 'ios-manual'
-      openInstallGuide()
+    if (!deferredPrompt.value && !pwa.value?.showInstallPrompt) {
       return
     }
 
@@ -189,8 +208,7 @@ export const usePwaInstall = () => {
 
     try {
       if (pwa.value?.install && pwa.value.showInstallPrompt) {
-        await pwa.value.install()
-        detectState()
+        await withTimeout(Promise.resolve(pwa.value.install()), 2500)
         if (isStandalone.value) {
           state.value = 'installed'
           showInstallGuide.value = false
@@ -199,32 +217,20 @@ export const usePwaInstall = () => {
       }
 
       if (deferredPrompt.value) {
-        await deferredPrompt.value.prompt()
-        const choice = await deferredPrompt.value.userChoice
+        const promptEvent = deferredPrompt.value
+        await withTimeout(promptEvent.prompt(), 2500)
+        const choice = await withTimeout(promptEvent.userChoice, 2500)
         deferredPrompt.value = null
 
-        if (choice.outcome === 'accepted') {
+        if (choice?.outcome === 'accepted') {
           state.value = 'installed'
           showInstallGuide.value = false
-          return
+        } else {
+          detectState()
         }
-
-        detectState()
-        openInstallGuide()
-        return
       }
-
-      if (pwa.value?.install) {
-        await pwa.value.install()
-        detectState()
-        if (!isStandalone.value) {
-          openInstallGuide()
-        }
-        return
-      }
-
-      openInstallGuide()
-      state.value = 'unsupported'
+    } catch {
+      detectState()
     } finally {
       isInstalling.value = false
     }

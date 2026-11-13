@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "puppeteer-core": "^25.17.0",
     "sass": "^1.108.2",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3"
