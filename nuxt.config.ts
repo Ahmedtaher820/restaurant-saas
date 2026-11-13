@@ -144,10 +144,10 @@ export default defineNuxtConfig({
       periodicSyncForUpdates: 3600
     },
     devOptions: {
-      enabled: true,
+      // Keep PWA off in local/dev preview to avoid broken SW registration hangs.
+      enabled: false,
       suppressWarnings: true,
-      type: 'module',
-      navigateFallbackAllowlist: [/^\/$/]
+      type: 'module'
     }
   },
 

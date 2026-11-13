@@ -30,9 +30,16 @@ export const useThemeMode = () => {
     setTheme(isDark.value ? 'light' : 'dark')
   }
 
-  onMounted(() => {
-    applyThemeClass(theme.value || 'light')
-  })
+  if (import.meta.client) {
+    const instance = getCurrentInstance()
+    if (instance) {
+      onMounted(() => {
+        applyThemeClass(theme.value || 'light')
+      })
+    } else {
+      applyThemeClass(theme.value || 'light')
+    }
+  }
 
   return {
     theme,
