@@ -117,6 +117,7 @@ const description = computed(() => t(props.descriptionKey))
       :aria-label="t('pwa.iosTitle')"
     >
       <h3>{{ t('pwa.iosTitle') }}</h3>
+      <p>{{ t('pwa.androidHint') }}</p>
       <ol>
         <li>{{ t('pwa.iosStep1') }}</li>
         <li>{{ t('pwa.iosStep2') }}</li>

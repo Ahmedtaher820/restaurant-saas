@@ -159,7 +159,7 @@ const closeMenu = () => {
   background: color-mix(in srgb, var(--color-bg) 95%, transparent);
 
   &__inner {
-    @apply mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3;
+    @apply mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-4 py-3;
   }
 
   &__brand {

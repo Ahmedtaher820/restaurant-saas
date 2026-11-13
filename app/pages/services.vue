@@ -64,8 +64,7 @@ const servicesStore = useServicesStore()
  **** Section Computed Variables  ******
  **************************************/
 //#region Computed
-const primaryServices = computed(() => servicesStore.primaryServices)
-const secondaryServices = computed(() => servicesStore.secondaryServices)
+const services = computed(() => servicesStore.allServices)
 //#endregion
 
 /***************************************
@@ -99,19 +98,7 @@ const secondaryServices = computed(() => servicesStore.secondaryServices)
 
     <div class="services-page__grid">
       <ServiceCard
-        v-for="service in primaryServices"
-        :key="service.id"
-        :service="service"
-      />
-    </div>
-
-    <h2 class="services-page__secondary-title">
-      {{ t('home.secondaryServicesTitle') }}
-    </h2>
-
-    <div class="services-page__grid">
-      <ServiceCard
-        v-for="service in secondaryServices"
+        v-for="service in services"
         :key="service.id"
         :service="service"
       />
@@ -138,11 +125,7 @@ const secondaryServices = computed(() => servicesStore.secondaryServices)
   }
 
   &__grid {
-    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3;
-  }
-
-  &__secondary-title {
-    @apply mb-4 mt-10 text-2xl font-bold text-[var(--color-text)];
+    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
   }
 
   &__form {

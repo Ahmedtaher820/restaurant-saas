@@ -87,26 +87,29 @@ export const usePwaInstall = () => {
       return
     }
 
-    if (state.value === 'ios-manual') {
+    if (state.value === 'ios-manual' || isIos.value) {
+      state.value = 'ios-manual'
       showIosGuide.value = true
       return
     }
 
-    if (!deferredPrompt.value) {
-      state.value = isIos.value ? 'ios-manual' : 'unsupported'
-      showIosGuide.value = isIos.value
+    if (deferredPrompt.value) {
+      await deferredPrompt.value.prompt()
+      const choice = await deferredPrompt.value.userChoice
+      deferredPrompt.value = null
+
+      if (choice.outcome === 'accepted') {
+        state.value = 'installed'
+      } else {
+        detectState()
+      }
       return
     }
 
-    await deferredPrompt.value.prompt()
-    const choice = await deferredPrompt.value.userChoice
-    deferredPrompt.value = null
-
-    if (choice.outcome === 'accepted') {
-      state.value = 'installed'
-    } else {
-      detectState()
-    }
+    // Chromium may not fire beforeinstallprompt until criteria are met.
+    // Still show actionable guidance instead of a dead button.
+    state.value = 'unsupported'
+    showIosGuide.value = true
   }
 
   const closeIosGuide = () => {

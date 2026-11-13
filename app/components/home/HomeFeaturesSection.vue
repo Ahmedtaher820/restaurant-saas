@@ -77,7 +77,7 @@ const features = computed(() => homeStore.features)
     </h2>
 
     <div class="home-features__grid">
-      <article v-for="item in features" :key="item.id" class="home-features__card">
+      <article v-for="item in features" :key="item.id" class="home-features__card reveal-on-scroll">
         <h3>{{ t(item.titleKey) }}</h3>
         <p>{{ t(item.descriptionKey) }}</p>
       </article>

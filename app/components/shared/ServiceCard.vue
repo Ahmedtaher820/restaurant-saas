@@ -81,7 +81,7 @@ const message = computed(() => t(props.service.whatsappMessageKey))
 
 <template>
   <article
-    class="service-card"
+    class="service-card reveal-on-scroll"
     :class="{
       'service-card--compact': compact,
       'service-card--secondary': service.priority === 'secondary'

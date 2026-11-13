@@ -99,7 +99,7 @@
     "petsTitle": "Pet delivery",
     "petsText": "Careful pet transport coordination based on each request.",
     "passengerTitle": "Passenger transport",
-    "passengerText": "Available when needed, but not our primary focus.",
+    "passengerText": "Passenger trips across the UAE with easy WhatsApp booking for private and daily journeys.",
     "ordersMsg": "Hello Mashawirk, I want a parcel/order delivery.",
     "suppliesMsg": "Hello Mashawirk, I want supplies/items delivery.",
     "lightGoodsMsg": "Hello Mashawirk, I need light goods transport. I understand loading/unloading is my responsibility.",
@@ -131,11 +131,11 @@
     "benefitFast": "Faster access",
     "benefitIcon": "Home screen icon",
     "benefitEasy": "App-like experience",
-    "iosTitle": "Install on iPhone",
-    "iosStep1": "Open the site in Safari",
-    "iosStep2": "Tap the Share button",
-    "iosStep3": "Choose Add to Home Screen",
-    "androidHint": "On Android: tap Install app when the prompt is available."
+    "iosTitle": "Install Mashawirk on your phone",
+    "iosStep1": "Open the site in your browser (Safari on iPhone)",
+    "iosStep2": "Tap Share or the browser menu",
+    "iosStep3": "Choose Add to Home Screen / Install app",
+    "androidHint": "On Chrome Android: tap Install app. If missing, open the browser menu and choose Install app or Add to Home screen."
   },
   "about": {
     "seoTitle": "About us | Mashawirk delivery in the UAE",
@@ -186,8 +186,8 @@
     "rights": "All rights reserved"
   },
   "form": {
-    "pickup": "Pickup location",
-    "destination": "Destination",
+    "pickup": "From",
+    "destination": "To",
     "date": "Date",
     "time": "Time",
     "serviceType": "Service type",
@@ -196,7 +196,10 @@
     "orders": "Parcel / order",
     "supplies": "Supplies / items",
     "international": "International",
-    "passenger": "Passenger"
+    "passenger": "Passenger",
+    "messageTitle": "New booking request — Mashawirk",
+    "fromLabel": "From",
+    "toLabel": "To"
   },
   "a11y": {
     "whatsappFab": "Open WhatsApp to book",

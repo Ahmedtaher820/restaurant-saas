@@ -87,7 +87,7 @@ const coverageItems = computed(() => servicesStore.coverageItems)
       <article
         v-for="item in coverageItems"
         :key="item.id"
-        class="home-coverage__card"
+        class="home-coverage__card reveal-on-scroll"
         :class="{ 'home-coverage__card--intl': item.international }"
       >
         <img :src="item.image" :alt="t(item.titleKey)" width="640" height="360" loading="lazy">

@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   ssr: true,
 
@@ -26,19 +26,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/png', href: '/icons/icon-192.png' },
         { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.googleapis.com'
-        },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossorigin: ''
-        },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap'
-        }
+        { rel: 'manifest', href: '/manifest.webmanifest' }
       ],
       meta: [
         { name: 'theme-color', content: '#101C2C' },
@@ -104,7 +92,16 @@ export default defineNuxtConfig({
 
   pwa: {
     registerType: 'autoUpdate',
+    injectRegister: 'auto',
+    strategies: 'generateSW',
+    includeAssets: [
+      'favicon.ico',
+      'icons/icon-192.png',
+      'icons/icon-512.png',
+      'icons/apple-touch-icon.png'
+    ],
     manifest: {
+      id: '/',
       name: 'Mashawirk | مشاويرك',
       short_name: 'مشاويرك',
       description:
@@ -116,16 +113,19 @@ export default defineNuxtConfig({
       lang: 'ar',
       dir: 'rtl',
       start_url: '/',
+      scope: '/',
       icons: [
         {
           src: '/icons/icon-192.png',
           sizes: '192x192',
-          type: 'image/png'
+          type: 'image/png',
+          purpose: 'any'
         },
         {
           src: '/icons/icon-512.png',
           sizes: '512x512',
-          type: 'image/png'
+          type: 'image/png',
+          purpose: 'any'
         },
         {
           src: '/icons/icon-512.png',
@@ -135,17 +135,19 @@ export default defineNuxtConfig({
         }
       ]
     },
-    strategies: 'generateSW',
     workbox: {
       navigateFallback: '/',
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,webmanifest}']
     },
     client: {
-      installPrompt: true
+      installPrompt: true,
+      periodicSyncForUpdates: 3600
     },
     devOptions: {
       enabled: true,
-      type: 'module'
+      suppressWarnings: true,
+      type: 'module',
+      navigateFallbackAllowlist: [/^\/$/]
     }
   },
 

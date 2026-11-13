@@ -35,8 +35,8 @@ import WhatsAppButton from '~/components/shared/WhatsAppButton.vue'
  **** Section Variables Declaration ****
  **************************************/
 //#region Variables
-const { t } = useI18n()
-const { openWhatsapp } = useWhatsapp()
+const { t, locale } = useI18n()
+const { openWhatsapp, buildWhatsappUrl } = useWhatsapp()
 
 const serviceType = ref('orders')
 const pickup = ref('')
@@ -65,18 +65,26 @@ const serviceOptions = computed(() => [
 
 const composedMessage = computed(() => {
   const selected = serviceOptions.value.find((item) => item.value === serviceType.value)
-  const lines = [
-    t(selected?.messageKey || 'services.ordersMsg'),
-    `${t('form.serviceType')}: ${selected?.label || ''}`,
-    `${t('form.pickup')}: ${pickup.value || '-'}`,
-    `${t('form.destination')}: ${destination.value || '-'}`,
-    `${t('form.date')}: ${date.value || '-'}`,
-    `${t('form.time')}: ${time.value || '-'}`,
-    `${t('form.notes')}: ${notes.value || '-'}`
-  ]
+  const isArabic = locale.value === 'ar'
+  const dash = isArabic ? '—' : '-'
 
-  return lines.join('\n')
+  return [
+    `*${t('form.messageTitle')}*`,
+    '',
+    `${t('form.serviceType')}: ${selected?.label || dash}`,
+    `${t('form.fromLabel')}: ${pickup.value.trim() || dash}`,
+    `${t('form.toLabel')}: ${destination.value.trim() || dash}`,
+    `${t('form.date')}: ${date.value || dash}`,
+    `${t('form.time')}: ${time.value || dash}`,
+    `${t('form.notes')}: ${notes.value.trim() || dash}`
+  ].join('\n')
 })
+
+const previewWhatsappUrl = computed(() =>
+  buildWhatsappUrl({
+    message: composedMessage.value
+  })
+)
 //#endregion
 
 /***************************************
@@ -104,13 +112,18 @@ const submitToWhatsapp = () => {
 </script>
 
 <template>
-  <section class="home-booking-form" aria-labelledby="booking-form-title">
+  <section class="home-booking-form reveal-on-scroll" aria-labelledby="booking-form-title">
     <div class="home-booking-form__intro">
       <h2 id="booking-form-title">
         {{ t('home.formTitle') }}
       </h2>
       <p>{{ t('home.formText') }}</p>
-      <WhatsAppButton />
+      <WhatsAppButton :message="composedMessage" />
+      <p class="home-booking-form__hint">
+        {{ locale === 'ar'
+          ? 'بعد الضغط، هيفتح واتساب والرسالة تكون جاهزة — اضغط إرسال.'
+          : 'After clicking, WhatsApp opens with the message ready — just press Send.' }}
+      </p>
     </div>
 
     <form class="home-booking-form__form" @submit.prevent="submitToWhatsapp">
@@ -128,23 +141,35 @@ const submitToWhatsapp = () => {
       </label>
 
       <label>
-        <span>{{ t('form.pickup') }}</span>
-        <input v-model="pickup" type="text" autocomplete="street-address">
+        <span>{{ t('form.fromLabel') }}</span>
+        <input
+          v-model="pickup"
+          type="text"
+          autocomplete="street-address"
+          :placeholder="locale === 'ar' ? 'مثال: دبي، القصيص' : 'Example: Dubai, Al Qusais'"
+          required
+        >
       </label>
 
       <label>
-        <span>{{ t('form.destination') }}</span>
-        <input v-model="destination" type="text" autocomplete="street-address">
+        <span>{{ t('form.toLabel') }}</span>
+        <input
+          v-model="destination"
+          type="text"
+          autocomplete="street-address"
+          :placeholder="locale === 'ar' ? 'مثال: الشارقة' : 'Example: Sharjah'"
+          required
+        >
       </label>
 
       <div class="home-booking-form__row">
         <label>
           <span>{{ t('form.date') }}</span>
-          <input v-model="date" type="date">
+          <input v-model="date" type="date" required>
         </label>
         <label>
           <span>{{ t('form.time') }}</span>
-          <input v-model="time" type="time">
+          <input v-model="time" type="time" required>
         </label>
       </div>
 
@@ -159,6 +184,10 @@ const submitToWhatsapp = () => {
         block
         :label="t('form.submitWhatsapp')"
       />
+
+      <a class="home-booking-form__fallback" :href="previewWhatsappUrl" target="_blank" rel="noopener noreferrer">
+        {{ t('actions.bookWhatsapp') }}
+      </a>
     </form>
   </section>
 </template>
@@ -177,6 +206,10 @@ const submitToWhatsapp = () => {
     }
   }
 
+  &__hint {
+    @apply mt-4 text-xs leading-6 text-[var(--color-text-muted)];
+  }
+
   &__form {
     @apply space-y-4;
   }
@@ -193,6 +226,10 @@ const submitToWhatsapp = () => {
 
   &__row {
     @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  &__fallback {
+    @apply block text-center text-xs text-[var(--color-text-muted)] underline;
   }
 }
 </style>

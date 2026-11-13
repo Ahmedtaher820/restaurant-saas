@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import type { CoverageItem, ServiceItem } from '~/interfaces/services'
 
 export const useServicesStore = defineStore('services', () => {
-  const primaryServices = computed<ServiceItem[]>(() => [
+  const allServices = computed<ServiceItem[]>(() => [
     {
       id: 'orders',
       icon: 'package',
@@ -59,24 +59,19 @@ export const useServicesStore = defineStore('services', () => {
       descriptionKey: 'services.petsText',
       priority: 'primary',
       whatsappMessageKey: 'services.petsMsg'
-    }
-  ])
-
-  const secondaryServices = computed<ServiceItem[]>(() => [
+    },
     {
       id: 'passenger',
       icon: 'car',
       titleKey: 'services.passengerTitle',
       descriptionKey: 'services.passengerText',
-      priority: 'secondary',
+      priority: 'primary',
       whatsappMessageKey: 'services.passengerMsg'
     }
   ])
 
-  const allServices = computed(() => [
-    ...primaryServices.value,
-    ...secondaryServices.value
-  ])
+  const primaryServices = computed(() => allServices.value)
+  const secondaryServices = computed<ServiceItem[]>(() => [])
 
   const coverageItems = computed<CoverageItem[]>(() => [
     {

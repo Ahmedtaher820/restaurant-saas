@@ -140,7 +140,7 @@ const address = computed(() =>
   @apply mt-16 bg-navy text-ivory;
 
   &__grid {
-    @apply mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 lg:grid-cols-4;
+    @apply mx-auto grid w-full max-w-[90rem] gap-8 px-4 py-12 md:grid-cols-2 lg:grid-cols-4;
   }
 
   &__brand {

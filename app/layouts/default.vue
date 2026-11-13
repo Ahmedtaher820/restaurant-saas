@@ -100,7 +100,7 @@ onMounted(() => {
   @apply min-h-screen bg-[var(--color-bg)] text-[var(--color-text)];
 
   &__main {
-    @apply mx-auto max-w-6xl px-4 py-6 pb-28 md:py-10 md:pb-10;
+    @apply mx-auto w-full max-w-[90rem] px-4 py-6 pb-28 md:py-10 md:pb-10;
   }
 }
 </style>

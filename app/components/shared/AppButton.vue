@@ -159,19 +159,44 @@ const onClick = (event: MouseEvent) => {
   }
 
   &--primary {
-    @apply bg-gold text-navy hover:bg-gold-soft;
+    background: #c5a46d;
+    color: #101c2c;
+
+    &:hover {
+      background: #d4b984;
+      color: #101c2c;
+    }
   }
 
   &--secondary {
-    @apply border border-gold text-navy dark:text-ivory hover:bg-gold/10;
+    border: 1px solid #c5a46d;
+    background: transparent;
+    color: var(--color-text);
+
+    &:hover {
+      background: rgba(197, 164, 109, 0.12);
+      color: var(--color-text);
+    }
   }
 
   &--ghost {
-    @apply bg-transparent text-navy dark:text-ivory hover:bg-navy/5 dark:hover:bg-white/5;
+    background: transparent;
+    color: var(--color-text);
+
+    &:hover {
+      background: rgba(197, 164, 109, 0.12);
+      color: var(--color-text);
+    }
   }
 
   &--whatsapp {
-    @apply bg-[#25D366] text-white hover:bg-[#1ebe57];
+    background: #25d366;
+    color: #ffffff;
+
+    &:hover {
+      background: #1ebe57;
+      color: #ffffff;
+    }
   }
 
   &--disabled {
