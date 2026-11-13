@@ -108,6 +108,12 @@ useSeoPage(
     p {
       @apply mb-5 max-w-2xl text-sm leading-8 text-ivory/80;
     }
+
+    :deep(.app-button--secondary),
+    :deep(.app-button--ghost) {
+      color: #c5a46d !important;
+      border-color: #c5a46d !important;
+    }
   }
 }
 </style>

@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<PwaInstallSectionProps>(), {
  **************************************/
 //#region Variables
 const { t } = useI18n()
-const { isIos } = usePwaInstall()
+const { devicePlatform, refreshDevicePlatform } = usePwaInstall()
 //#endregion
 
 /***************************************
@@ -55,6 +55,20 @@ const { isIos } = usePwaInstall()
 //#region Computed
 const title = computed(() => t(props.titleKey))
 const description = computed(() => t(props.descriptionKey))
+const deviceHint = computed(() => {
+  switch (devicePlatform.value) {
+    case 'ios':
+      return t('pwa.iosHint')
+    case 'android':
+      return t('pwa.androidHint')
+    case 'mac':
+      return t('pwa.macHint')
+    case 'windows':
+      return t('pwa.windowsHint')
+    default:
+      return t('pwa.desktopHint')
+  }
+})
 //#endregion
 
 /***************************************
@@ -67,6 +81,9 @@ const description = computed(() => t(props.descriptionKey))
  **** Section Lifecycle Hooks  *********
  **************************************/
 //#region Lifecycle Hooks
+onMounted(() => {
+  refreshDevicePlatform()
+})
 //#endregion
 
 /***************************************
@@ -104,7 +121,7 @@ const description = computed(() => t(props.descriptionKey))
         <PwaInstallButton size="md" />
 
         <p class="pwa-install-section__hint">
-          {{ isIos ? t('pwa.iosTitle') : t('pwa.androidHint') }}
+          {{ deviceHint }}
         </p>
       </div>
     </div>

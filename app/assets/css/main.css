@@ -48,6 +48,20 @@ body {
   outline-offset: 3px;
 }
 
+/* Outline / ghost CTAs stay gold on navy panels */
+a.app-button--secondary,
+button.app-button--secondary,
+.app-button.app-button--secondary {
+  color: #c5a46d !important;
+  border-color: #c5a46d !important;
+}
+
+a.app-button--ghost,
+button.app-button--ghost,
+.app-button.app-button--ghost {
+  color: #c5a46d !important;
+}
+
 .skip-link {
   position: absolute;
   inset-inline-start: 1rem;

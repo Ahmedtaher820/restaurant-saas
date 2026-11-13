@@ -63,6 +63,7 @@ const emit = defineEmits<{
 //#region Computed
 const classes = computed(() => [
   'app-button',
+  'app-button-link',
   `app-button--${props.variant}`,
   `app-button--${props.size}`,
   {
@@ -103,7 +104,6 @@ const onClick = (event: MouseEvent) => {
   <NuxtLink
     v-if="to"
     :to="to"
-    class="app-button-link"
     :class="classes"
     :aria-label="ariaLabel || label"
     @click="onClick"
@@ -114,7 +114,6 @@ const onClick = (event: MouseEvent) => {
   <a
     v-else-if="href"
     :href="href"
-    class="app-button-link"
     :class="classes"
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noopener noreferrer' : undefined"
@@ -127,7 +126,6 @@ const onClick = (event: MouseEvent) => {
   <button
     v-else
     :type="type"
-    class="app-button-link"
     :class="classes"
     :disabled="disabled"
     :aria-label="ariaLabel || label"
@@ -138,69 +136,88 @@ const onClick = (event: MouseEvent) => {
 </template>
 
 <style scoped lang="scss">
-.app-button {
+.app-button,
+.app-button-link {
   @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200;
   @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold;
+}
 
-  &--sm {
-    @apply px-3 py-2 text-sm;
+.app-button--sm {
+  @apply px-3 py-2 text-sm;
+}
+
+.app-button--md {
+  @apply px-5 py-3 text-sm md:text-base;
+}
+
+.app-button--lg {
+  @apply px-6 py-3.5 text-base;
+}
+
+.app-button--block {
+  @apply w-full;
+}
+
+.app-button--primary {
+  background: #c5a46d !important;
+  color: #101c2c !important;
+  border: 1px solid #c5a46d;
+
+  &:hover {
+    background: #d4b984 !important;
+    color: #101c2c !important;
   }
+}
 
-  &--md {
-    @apply px-5 py-3 text-sm md:text-base;
+.app-button--secondary {
+  border: 1px solid #c5a46d !important;
+  background: transparent !important;
+  color: #c5a46d !important;
+
+  &:hover {
+    background: rgba(197, 164, 109, 0.14) !important;
+    color: #d4b984 !important;
   }
+}
 
-  &--lg {
-    @apply px-6 py-3.5 text-base;
+.app-button--ghost {
+  border: 1px solid transparent;
+  background: transparent !important;
+  color: #c5a46d !important;
+
+  &:hover {
+    background: rgba(197, 164, 109, 0.12) !important;
+    color: #d4b984 !important;
   }
+}
 
-  &--block {
-    @apply w-full;
+.app-button--whatsapp {
+  background: #25d366 !important;
+  color: #ffffff !important;
+  border: 1px solid #25d366;
+
+  &:hover {
+    background: #1ebe57 !important;
+    color: #ffffff !important;
   }
+}
 
-  &--primary {
-    background: #c5a46d;
-    color: #101c2c;
+.app-button--disabled {
+  @apply cursor-not-allowed opacity-60;
+}
 
-    &:hover {
-      background: #d4b984;
-      color: #101c2c;
-    }
-  }
+/* Force gold text even when parents set text-ivory / text-navy */
+:deep(.app-button--secondary),
+.app-button--secondary,
+a.app-button--secondary,
+button.app-button--secondary {
+  color: #c5a46d !important;
+}
 
-  &--secondary {
-    border: 1px solid #c5a46d;
-    background: transparent;
-    color: var(--color-text);
-
-    &:hover {
-      background: rgba(197, 164, 109, 0.12);
-      color: var(--color-text);
-    }
-  }
-
-  &--ghost {
-    background: transparent;
-    color: var(--color-text);
-
-    &:hover {
-      background: rgba(197, 164, 109, 0.12);
-      color: var(--color-text);
-    }
-  }
-
-  &--whatsapp {
-    background: #25d366;
-    color: #ffffff;
-
-    &:hover {
-      background: #1ebe57;
-      color: #ffffff;
-    }
-  }
-
-  &--disabled {
-    @apply cursor-not-allowed opacity-60;
-  }
+:deep(.app-button--ghost),
+.app-button--ghost,
+a.app-button--ghost,
+button.app-button--ghost {
+  color: #c5a46d !important;
 }
 </style>

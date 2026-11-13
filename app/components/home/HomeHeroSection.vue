@@ -83,11 +83,12 @@ const highlights = computed(() => homeStore.highlights)
     <div class="home-hero__media" aria-hidden="true">
       <div class="home-hero__media-frame">
         <img
-          src="/images/hero-delivery.svg"
+          src="/images/hero-delivery.jpg"
           alt=""
-          width="720"
-          height="520"
+          width="1264"
+          height="848"
           class="home-hero__image"
+          fetchpriority="high"
         >
       </div>
     </div>
@@ -139,12 +140,16 @@ const highlights = computed(() => homeStore.highlights)
 .home-hero {
   @apply grid gap-6 rounded-[2rem] bg-navy p-5 text-ivory md:p-8 lg:grid-cols-[1.05fr_0.95fr];
 
+  &__media {
+    @apply order-first lg:order-none;
+  }
+
   &__media-frame {
-    @apply overflow-hidden rounded-[1.5rem] bg-navy-soft;
+    @apply min-h-[14rem] overflow-hidden rounded-[1.5rem] bg-navy-soft md:min-h-[18rem];
   }
 
   &__image {
-    @apply h-full w-full object-cover;
+    @apply h-full min-h-[14rem] w-full object-cover md:min-h-[18rem];
   }
 
   &__content {
@@ -165,6 +170,12 @@ const highlights = computed(() => homeStore.highlights)
 
   &__actions {
     @apply flex flex-wrap gap-3;
+
+    :deep(.app-button--secondary),
+    :deep(.app-button--ghost) {
+      color: #c5a46d !important;
+      border-color: #c5a46d !important;
+    }
   }
 
   &__highlights {

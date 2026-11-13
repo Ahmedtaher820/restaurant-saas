@@ -16,6 +16,10 @@ import AppButton from '~/components/shared/AppButton.vue'
  **** Section General Imports  *********
  **************************************/
 //#region General Imports
+import type {
+  PwaDevicePlatform,
+  PwaInstallGuideContent
+} from '~/interfaces/pwa'
 //#endregion
 
 /***************************************
@@ -35,8 +39,78 @@ import AppButton from '~/components/shared/AppButton.vue'
  **************************************/
 //#region Variables
 const { t } = useI18n()
-const { showIosGuide, closeIosGuide, promptInstall, canInstall, isIos } =
-  usePwaInstall()
+const {
+  showInstallGuide,
+  closeInstallGuide,
+  promptInstall,
+  canInstall,
+  isIos,
+  devicePlatform,
+  refreshDevicePlatform
+} = usePwaInstall()
+
+const guides: Record<PwaDevicePlatform, PwaInstallGuideContent> = {
+  android: {
+    platform: 'android',
+    titleKey: 'pwa.androidTitle',
+    hintKey: 'pwa.androidHint',
+    image: '/images/pwa/android-steps.jpg',
+    imageAltKey: 'pwa.androidImageAlt',
+    steps: [
+      { textKey: 'pwa.androidStep1' },
+      { textKey: 'pwa.androidStep2' },
+      { textKey: 'pwa.androidStep3' }
+    ]
+  },
+  ios: {
+    platform: 'ios',
+    titleKey: 'pwa.iosTitle',
+    hintKey: 'pwa.iosHint',
+    image: '/images/pwa/ios-steps.jpg',
+    imageAltKey: 'pwa.iosImageAlt',
+    steps: [
+      { textKey: 'pwa.iosStep1' },
+      { textKey: 'pwa.iosStep2' },
+      { textKey: 'pwa.iosStep3' }
+    ]
+  },
+  mac: {
+    platform: 'mac',
+    titleKey: 'pwa.macTitle',
+    hintKey: 'pwa.macHint',
+    image: '/images/pwa/mac-steps.jpg',
+    imageAltKey: 'pwa.macImageAlt',
+    steps: [
+      { textKey: 'pwa.macStep1' },
+      { textKey: 'pwa.macStep2' },
+      { textKey: 'pwa.macStep3' }
+    ]
+  },
+  windows: {
+    platform: 'windows',
+    titleKey: 'pwa.windowsTitle',
+    hintKey: 'pwa.windowsHint',
+    image: '/images/pwa/windows-steps.jpg',
+    imageAltKey: 'pwa.windowsImageAlt',
+    steps: [
+      { textKey: 'pwa.windowsStep1' },
+      { textKey: 'pwa.windowsStep2' },
+      { textKey: 'pwa.windowsStep3' }
+    ]
+  },
+  other: {
+    platform: 'other',
+    titleKey: 'pwa.desktopTitle',
+    hintKey: 'pwa.desktopHint',
+    image: '/images/pwa/windows-steps.jpg',
+    imageAltKey: 'pwa.desktopImageAlt',
+    steps: [
+      { textKey: 'pwa.desktopStep1' },
+      { textKey: 'pwa.desktopStep2' },
+      { textKey: 'pwa.desktopStep3' }
+    ]
+  }
+}
 //#endregion
 
 /***************************************
@@ -49,12 +123,35 @@ const { showIosGuide, closeIosGuide, promptInstall, canInstall, isIos } =
  **** Section Computed Variables  ******
  **************************************/
 //#region Computed
+const activeGuide = computed(
+  () => guides[devicePlatform.value] || guides.other
+)
+
+const platformBadge = computed(() => {
+  switch (devicePlatform.value) {
+    case 'android':
+      return t('pwa.platformAndroid')
+    case 'ios':
+      return t('pwa.platformIos')
+    case 'mac':
+      return t('pwa.platformMac')
+    case 'windows':
+      return t('pwa.platformWindows')
+    default:
+      return t('pwa.platformDesktop')
+  }
+})
 //#endregion
 
 /***************************************
  **** Section Watchers *****************
  **************************************/
 //#region Watchers
+watch(showInstallGuide, (open) => {
+  if (open) {
+    refreshDevicePlatform()
+  }
+})
 //#endregion
 
 /***************************************
@@ -68,27 +165,51 @@ const { showIosGuide, closeIosGuide, promptInstall, canInstall, isIos } =
  **************************************/
 //#region Functions
 const retryInstall = async () => {
-  closeIosGuide()
+  closeInstallGuide()
   await promptInstall()
+}
+
+const onBackdropClick = () => {
+  closeInstallGuide()
 }
 //#endregion
 </script>
 
 <template>
   <div
-    v-if="showIosGuide"
+    v-if="showInstallGuide"
     class="pwa-install-guide"
     role="dialog"
     aria-modal="true"
-    :aria-label="t('pwa.iosTitle')"
+    :aria-label="t(activeGuide.titleKey)"
+    @click.self="onBackdropClick"
   >
     <div class="pwa-install-guide__card">
-      <h3>{{ t('pwa.iosTitle') }}</h3>
-      <p>{{ t('pwa.androidHint') }}</p>
+      <div class="pwa-install-guide__badge">
+        {{ platformBadge }}
+      </div>
+
+      <h3>{{ t(activeGuide.titleKey) }}</h3>
+      <p>{{ t(activeGuide.hintKey) }}</p>
+
+      <figure class="pwa-install-guide__figure">
+        <img
+          :src="activeGuide.image"
+          :alt="t(activeGuide.imageAltKey)"
+          width="1280"
+          height="720"
+          loading="lazy"
+        >
+      </figure>
+
       <ol>
-        <li>{{ t('pwa.iosStep1') }}</li>
-        <li>{{ t('pwa.iosStep2') }}</li>
-        <li>{{ t('pwa.iosStep3') }}</li>
+        <li
+          v-for="(step, index) in activeGuide.steps"
+          :key="step.textKey"
+        >
+          <span class="pwa-install-guide__step-num">{{ index + 1 }}</span>
+          <span>{{ t(step.textKey) }}</span>
+        </li>
       </ol>
 
       <div class="pwa-install-guide__actions">
@@ -99,9 +220,9 @@ const retryInstall = async () => {
           @click="retryInstall"
         />
         <AppButton
-          label="OK"
+          :label="t('actions.gotIt')"
           variant="secondary"
-          @click="closeIosGuide"
+          @click="closeInstallGuide"
         />
       </div>
     </div>
@@ -110,22 +231,42 @@ const retryInstall = async () => {
 
 <style scoped lang="scss">
 .pwa-install-guide {
-  @apply fixed inset-0 z-[80] flex items-center justify-center bg-navy/55 p-4;
+  @apply fixed inset-0 z-[80] flex items-center justify-center bg-navy/60 p-4;
 
   &__card {
-    @apply w-full max-w-md rounded-3xl bg-[var(--color-surface)] p-5 text-[var(--color-text)] shadow-soft;
+    @apply max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[var(--color-surface)] p-5 text-[var(--color-text)] shadow-soft;
 
     h3 {
       @apply mb-2 text-xl font-bold;
     }
 
-    p {
-      @apply mb-3 text-sm leading-7 text-[var(--color-text-muted)];
+    > p {
+      @apply mb-4 text-sm leading-7 text-[var(--color-text-muted)];
     }
 
     ol {
-      @apply mb-5 list-decimal pe-5 text-sm leading-7 text-[var(--color-text-muted)];
+      @apply mb-5 space-y-3 text-sm leading-7 text-[var(--color-text-muted)];
     }
+
+    li {
+      @apply flex items-start gap-3;
+    }
+  }
+
+  &__badge {
+    @apply mb-3 inline-flex rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold;
+  }
+
+  &__figure {
+    @apply mb-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-navy/5;
+
+    img {
+      @apply h-auto w-full object-cover;
+    }
+  }
+
+  &__step-num {
+    @apply mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-navy;
   }
 
   &__actions {
