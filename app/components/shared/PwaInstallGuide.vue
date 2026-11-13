@@ -176,14 +176,15 @@ const onBackdropClick = () => {
 </script>
 
 <template>
-  <div
-    v-if="showInstallGuide"
-    class="pwa-install-guide"
-    role="dialog"
-    aria-modal="true"
-    :aria-label="t(activeGuide.titleKey)"
-    @click.self="onBackdropClick"
-  >
+  <Teleport to="body">
+    <div
+      v-if="showInstallGuide"
+      class="pwa-install-guide"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t(activeGuide.titleKey)"
+      @click.self="onBackdropClick"
+    >
     <div class="pwa-install-guide__card">
       <div class="pwa-install-guide__badge">
         {{ platformBadge }}
@@ -193,18 +194,14 @@ const onBackdropClick = () => {
       <p>{{ t(activeGuide.hintKey) }}</p>
 
       <figure class="pwa-install-guide__figure">
-        <NuxtImg
+        <img
           :src="activeGuide.image"
           :alt="t(activeGuide.imageAltKey)"
-          width="1280"
-          height="720"
-          format="webp"
-          quality="75"
+          width="720"
+          height="405"
           loading="lazy"
-          widths="480 720"
-          sizes="(max-width: 640px) 100vw, 480px"
-          densities="x1"
-        />
+          decoding="async"
+        >
       </figure>
 
       <ol>
@@ -231,7 +228,8 @@ const onBackdropClick = () => {
         />
       </div>
     </div>
-  </div>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped lang="scss">

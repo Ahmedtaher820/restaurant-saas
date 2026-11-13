@@ -141,6 +141,7 @@ const highlights = computed(() => homeStore.highlights)
         <PwaInstallButton
           v-if="props.showInstallButton"
           size="md"
+          variant="primary"
           label-key="actions.installApp"
         />
       </div>

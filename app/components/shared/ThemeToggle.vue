@@ -88,7 +88,12 @@ const label = computed(() =>
     :aria-label="label"
     @click="toggleTheme"
   >
-    <span aria-hidden="true">{{ isDark ? '☀' : '☾' }}</span>
+    <ClientOnly>
+      <span aria-hidden="true">{{ isDark ? '☀' : '☾' }}</span>
+      <template #fallback>
+        <span aria-hidden="true">☾</span>
+      </template>
+    </ClientOnly>
     <span v-if="showLabel">{{ label }}</span>
   </AppButton>
 </template>

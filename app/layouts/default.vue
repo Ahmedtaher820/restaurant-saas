@@ -95,6 +95,7 @@ onMounted(() => {
       <LazyWhatsAppFab hydrate-on-idle />
     </ClientOnly>
 
+    <!-- Eager client mount (not Lazy) so Install always can open the guide -->
     <ClientOnly>
       <PwaInstallGuide />
     </ClientOnly>
