@@ -7,7 +7,6 @@ export default defineNuxtConfig({
 
   modules: [
     '@pinia/nuxt',
-    '@vueuse/nuxt/module',
     '@nuxtjs/i18n',
     '@nuxtjs/tailwindcss',
     '@nuxt/image',
@@ -17,18 +16,16 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   image: {
-    quality: 88,
+    quality: 75,
     format: ['webp'],
     screens: {
       xs: 320,
       sm: 640,
       md: 768,
       lg: 1024,
-      xl: 1280,
-      xxl: 1536,
-      '2xl': 1920
+      xl: 1280
     },
-    densities: [1, 2]
+    densities: [1]
   },
 
   app: {
@@ -42,28 +39,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/png', href: '/icons/icon-192.png' },
         { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/manifest.webmanifest' },
-        {
-          rel: 'preload',
-          as: 'font',
-          type: 'font/woff2',
-          href: '/fonts/cairo-arabic-400-normal.woff2',
-          crossorigin: 'anonymous'
-        },
-        {
-          rel: 'preload',
-          as: 'font',
-          type: 'font/woff2',
-          href: '/fonts/cairo-arabic-700-normal.woff2',
-          crossorigin: 'anonymous'
-        },
-        {
-          rel: 'preload',
-          as: 'font',
-          type: 'font/woff2',
-          href: '/fonts/cairo-arabic-600-normal.woff2',
-          crossorigin: 'anonymous'
-        }
+        { rel: 'manifest', href: '/manifest.webmanifest' }
       ],
       meta: [
         { name: 'theme-color', content: '#101C2C' },
@@ -104,12 +80,8 @@ export default defineNuxtConfig({
     lazy: true,
     langDir: 'locales',
     restructureDir: 'i18n',
-    detectBrowserLanguage: {
-      cookieKey: 'mashawirk_locale',
-      fallbackLocale: 'ar',
-      useCookie: true,
-      redirectOn: 'root'
-    },
+    // Avoid root redirect hop (hurts Lighthouse). Users switch language manually.
+    detectBrowserLanguage: false,
     baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.ae'
   },
 
@@ -118,6 +90,11 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    build: {
+      cssCodeSplit: true,
+      minify: 'esbuild',
+      target: 'es2020'
+    },
     css: {
       preprocessorOptions: {
         scss: {
@@ -129,10 +106,10 @@ export default defineNuxtConfig({
 
   pwa: {
     registerType: 'autoUpdate',
-    injectRegister: 'auto',
+    // Register SW after first paint — critical for Lighthouse LCP
+    injectRegister: false,
     strategies: 'generateSW',
     includeAssets: [
-      'favicon.ico',
       'icons/icon-192.png',
       'icons/icon-512.png',
       'icons/apple-touch-icon.png'
@@ -174,12 +151,12 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: [
-        '**/*.{js,css,html,png,svg,ico,webp,woff2,webmanifest}'
-      ]
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,webp,woff2,webmanifest}'],
+      cleanupOutdatedCaches: true
     },
     client: {
-      installPrompt: true
+      installPrompt: true,
+      periodicSyncForUpdates: 0
     },
     devOptions: {
       enabled: false,

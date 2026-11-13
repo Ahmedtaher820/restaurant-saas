@@ -107,6 +107,8 @@ onMounted(() => {
 
   &__main {
     @apply mx-auto w-full max-w-[90rem] px-4 py-6 pb-28 md:py-10 md:pb-10;
+    /* Reserve space below sticky header (h-14) */
+    padding-top: 1.5rem;
   }
 }
 </style>

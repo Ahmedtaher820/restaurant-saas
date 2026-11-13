@@ -199,11 +199,11 @@ const onBackdropClick = () => {
           width="1280"
           height="720"
           format="webp"
-          quality="88"
+          quality="75"
           loading="lazy"
-          widths="640 960 1280"
-          sizes="(max-width: 640px) 100vw, 560px"
-          densities="x1 x2"
+          widths="480 720"
+          sizes="(max-width: 640px) 100vw, 480px"
+          densities="x1"
         />
       </figure>
 

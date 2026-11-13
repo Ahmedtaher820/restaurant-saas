@@ -50,6 +50,18 @@ const homeStore = useHomeStore()
  **** Section Meta Declaration  ******
  **************************************/
 //#region Meta
+// Preload the mobile LCP candidate (static WebP, no IPX round-trip)
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/images/hero-720.webp',
+      type: 'image/webp',
+      fetchpriority: 'high'
+    } as Record<string, string>
+  ]
+})
 //#endregion
 
 /***************************************
@@ -82,21 +94,28 @@ const highlights = computed(() => homeStore.highlights)
   <section class="home-hero">
     <div class="home-hero__media" aria-hidden="true">
       <div class="home-hero__media-frame">
-        <NuxtImg
-          src="/images/hero-delivery.jpg"
-          alt=""
-          width="1920"
-          height="1086"
-          class="home-hero__image"
-          format="webp"
-          quality="88"
-          loading="eager"
-          fetchpriority="high"
-          preload
-          widths="480 640 800 960 1280 1600 1920"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 720px"
-          densities="x1 x2"
-        />
+        <picture>
+          <source
+            media="(max-width: 768px)"
+            type="image/webp"
+            srcset="/images/hero-720.webp"
+          >
+          <source
+            media="(min-width: 769px)"
+            type="image/webp"
+            srcset="/images/hero-960.webp 1x, /images/hero-1200.webp 2x"
+          >
+          <img
+            src="/images/hero-720.webp"
+            alt=""
+            width="720"
+            height="407"
+            class="home-hero__image"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </picture>
       </div>
     </div>
 
@@ -152,24 +171,23 @@ const highlights = computed(() => homeStore.highlights)
   }
 
   &__media-frame {
-    @apply min-h-[14rem] overflow-hidden rounded-[1.5rem] bg-navy-soft md:min-h-[18rem];
+    @apply aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-navy-soft;
   }
 
   &__image {
-    @apply h-full min-h-[14rem] w-full object-cover md:min-h-[18rem];
+    @apply h-full w-full object-cover;
   }
 
   &__content {
-    @apply flex flex-col justify-center;
+    @apply flex min-h-[14rem] flex-col justify-center md:min-h-[16rem];
   }
 
   &__eyebrow {
-    @apply mb-3 text-sm font-semibold text-gold;
+    @apply mb-3 min-h-[1.25rem] text-sm font-semibold text-gold;
   }
 
   &__title {
-    @apply mb-4 text-3xl font-bold leading-[1.25] md:text-5xl;
-    text-wrap: balance;
+    @apply mb-4 text-3xl font-bold leading-[1.3] md:text-5xl;
   }
 
   &__text {

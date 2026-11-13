@@ -1,5 +1,3 @@
-@import "./fonts.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -34,7 +32,8 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: Cairo, system-ui, sans-serif;
+  /* Cairo loads deferred (optional). First paint uses Tahoma — no font CLS. */
+  font-family: Cairo, Tahoma, "Segoe UI", "Noto Naskh Arabic", Arial, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }

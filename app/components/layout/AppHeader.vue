@@ -93,16 +93,15 @@ const closeMenu = () => {
   <header class="app-header">
     <div class="app-header__inner">
       <NuxtLink :to="localePath('/')" class="app-header__brand" @click="closeMenu">
-        <NuxtImg
+        <img
           src="/icons/icon-192.webp"
           width="40"
           height="40"
           alt="Mashawirk"
           class="app-header__logo"
-          format="webp"
-          loading="eager"
-          densities="x1"
-        />
+          decoding="async"
+          fetchpriority="low"
+        >
         <span>{{ t('brand.name') }}</span>
       </NuxtLink>
 
@@ -160,9 +159,11 @@ const closeMenu = () => {
 .app-header {
   @apply sticky top-0 z-50 border-b border-[var(--color-border)] backdrop-blur;
   background: color-mix(in srgb, var(--color-bg) 95%, transparent);
+  /* Fixed bar height prevents CLS when actions hydrate */
+  min-height: 3.5rem;
 
   &__inner {
-    @apply mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-4 py-3;
+    @apply mx-auto flex h-14 w-full max-w-[90rem] items-center justify-between gap-3 px-4;
   }
 
   &__brand {

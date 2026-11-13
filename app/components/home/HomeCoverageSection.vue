@@ -93,14 +93,14 @@ const coverageItems = computed(() => servicesStore.coverageItems)
         <NuxtImg
           :src="item.image"
           :alt="t(item.titleKey)"
-          width="1264"
-          height="848"
+          width="1000"
+          height="670"
           format="webp"
-          quality="88"
+          quality="75"
           loading="lazy"
-          widths="400 640 800 1000 1264"
-          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 360px"
-          densities="x1 x2"
+          widths="360 480 640 800"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 45vw, 320px"
+          densities="x1"
         />
         <div class="home-coverage__panel">
           <h3>{{ t(item.titleKey) }}</h3>
