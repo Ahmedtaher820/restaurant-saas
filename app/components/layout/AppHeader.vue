@@ -150,7 +150,7 @@ const closeMenu = () => {
       <PwaInstallButton block label-key="actions.installApp" />
       <WhatsAppButton block />
       <p class="app-header__mobile-phone">
-        +971 54 431 3696
+        {{ config.public.contactPhoneDisplay }}
       </p>
     </div>
   </header>
