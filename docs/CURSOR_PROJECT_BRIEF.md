@@ -40,7 +40,7 @@ Services (priority order):
 WhatsApp is the **primary** booking channel. Website forms are secondary.  
 All booking requests require company confirmation.  
 Do not invent prices, fleet size, testimonials, or fake stats.  
-Temporary phone: `+971 50 000 0000`  
+Temporary phone: `+971 54 431 3696`  
 Address: القصيص، دبي (Al Qusais, Dubai)
 
 ---

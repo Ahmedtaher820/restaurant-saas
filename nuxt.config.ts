@@ -37,8 +37,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.com',
-      whatsappPhone: process.env.NUXT_PUBLIC_WHATSAPP_PHONE || '971500000000',
-      contactPhoneDisplay: process.env.NUXT_PUBLIC_CONTACT_PHONE_DISPLAY || '+971 50 000 0000',
+      whatsappPhone: process.env.NUXT_PUBLIC_WHATSAPP_PHONE || '971544313696',
+      contactPhoneDisplay: process.env.NUXT_PUBLIC_CONTACT_PHONE_DISPLAY || '+971 54 431 3696',
       companyAddressAr: 'القصيص، دبي',
       companyAddressEn: 'Al Qusais, Dubai'
     }
