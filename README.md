@@ -36,6 +36,10 @@ NUXT_PUBLIC_CONTACT_PHONE_DISPLAY="+971 50 000 0000"
 
 Paste-ready kickoff prompt (Arabic + rules): [`docs/READY_PROMPT.md`](docs/READY_PROMPT.md)
 
+## Deploy to your domain
+
+See [`docs/DEPLOY_DOMAIN.md`](docs/DEPLOY_DOMAIN.md) for SEO files, env vars, sitemap/robots, and Search Console steps.
+
 ## Performance notes
 
 - Images ship as **static WebP** under `public/images/` (no IPX)

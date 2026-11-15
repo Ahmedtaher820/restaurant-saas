@@ -4,8 +4,15 @@ export const useSeoPage = (meta: MaybeRefOrGetter<SeoPageMeta>) => {
   const config = useRuntimeConfig()
   const route = useRoute()
   const { locale } = useI18n()
+  const switchLocalePath = useSwitchLocalePath()
 
   const resolved = computed(() => toValue(meta))
+  const siteUrl = computed(() => String(config.public.siteUrl || 'https://mashawirk.ae').replace(/\/$/, ''))
+  const canonicalPath = computed(() => route.path || '/')
+  const canonicalUrl = computed(() => `${siteUrl.value}${canonicalPath.value === '/' ? '/' : canonicalPath.value}`)
+  const ogImage = computed(() => `${siteUrl.value}/images/hero-960.webp`)
+  const arPath = computed(() => switchLocalePath('ar') || '/')
+  const enPath = computed(() => switchLocalePath('en') || '/en')
 
   useSeoMeta({
     title: () => resolved.value.title,
@@ -14,11 +21,13 @@ export const useSeoPage = (meta: MaybeRefOrGetter<SeoPageMeta>) => {
     ogTitle: () => resolved.value.title,
     ogDescription: () => resolved.value.description,
     ogType: 'website',
-    ogUrl: () => `${config.public.siteUrl}${route.fullPath}`,
+    ogUrl: () => canonicalUrl.value,
     ogLocale: () => (locale.value === 'ar' ? 'ar_AE' : 'en_AE'),
+    ogImage: () => ogImage.value,
     twitterCard: 'summary_large_image',
     twitterTitle: () => resolved.value.title,
-    twitterDescription: () => resolved.value.description
+    twitterDescription: () => resolved.value.description,
+    twitterImage: () => ogImage.value
   })
 
   useHead(() => ({
@@ -30,7 +39,36 @@ export const useSeoPage = (meta: MaybeRefOrGetter<SeoPageMeta>) => {
     link: [
       {
         rel: 'canonical',
-        href: `${config.public.siteUrl}${route.path}`
+        href: canonicalUrl.value
+      },
+      {
+        rel: 'alternate',
+        hreflang: 'ar-AE',
+        href: `${siteUrl.value}${arPath.value === '/' ? '/' : arPath.value}`
+      },
+      {
+        rel: 'alternate',
+        hreflang: 'en-AE',
+        href: `${siteUrl.value}${enPath.value}`
+      },
+      {
+        rel: 'alternate',
+        hreflang: 'x-default',
+        href: `${siteUrl.value}${arPath.value === '/' ? '/' : arPath.value}`
+      }
+    ],
+    meta: [
+      {
+        name: 'robots',
+        content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      },
+      {
+        name: 'geo.region',
+        content: 'AE-DU'
+      },
+      {
+        name: 'geo.placename',
+        content: 'Al Qusais, Dubai'
       }
     ]
   }))

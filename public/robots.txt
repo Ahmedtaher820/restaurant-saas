@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
 
+# Block noisy/non-content paths
+Disallow: /api/
+Disallow: /_nuxt/
+Disallow: /_payload.json
+
 Sitemap: https://mashawirk.ae/sitemap.xml
+Host: https://mashawirk.ae
