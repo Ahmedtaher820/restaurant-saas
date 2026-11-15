@@ -36,7 +36,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.ae',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashwirk.com',
       whatsappPhone: process.env.NUXT_PUBLIC_WHATSAPP_PHONE || '971500000000',
       contactPhoneDisplay: process.env.NUXT_PUBLIC_CONTACT_PHONE_DISPLAY || '+971 50 000 0000',
       companyAddressAr: 'القصيص، دبي',
@@ -68,7 +68,7 @@ export default defineNuxtConfig({
     restructureDir: 'i18n',
     // Avoid root redirect hop (hurts Lighthouse). Users switch language manually.
     detectBrowserLanguage: false,
-    baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashawirk.ae'
+    baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://mashwirk.com'
   },
 
   pinia: {

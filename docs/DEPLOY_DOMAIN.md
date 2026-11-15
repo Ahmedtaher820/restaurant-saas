@@ -10,9 +10,9 @@ NUXT_PUBLIC_WHATSAPP_PHONE=9715XXXXXXXX
 NUXT_PUBLIC_CONTACT_PHONE_DISPLAY="+971 5X XXX XXXX"
 ```
 
-2. لو الدومين مش `mashawirk.ae` عدّل كمان:
+2. لو الدومين مش `mashwirk.com` عدّل كمان:
    - `public/robots.txt` → سطر `Sitemap` و `Host`
-   - `public/sitemap.xml` → كل روابط `https://mashawirk.ae` → دومينك
+   - `public/sitemap.xml` → كل روابط `https://mashwirk.com` → دومينك
 
 3. ابني للإنتاج:
 
