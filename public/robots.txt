@@ -6,5 +6,5 @@ Disallow: /api/
 Disallow: /_nuxt/
 Disallow: /_payload.json
 
-Sitemap: https://mashwirk.com/sitemap.xml
-Host: https://mashwirk.com
+Sitemap: https://mashawirk.com/sitemap.xml
+Host: https://mashawirk.com

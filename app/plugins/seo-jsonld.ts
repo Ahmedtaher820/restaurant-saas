@@ -4,7 +4,7 @@
  */
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
-  const siteUrl = String(config.public.siteUrl || 'https://mashwirk.com').replace(/\/$/, '')
+  const siteUrl = String(config.public.siteUrl || 'https://mashawirk.com').replace(/\/$/, '')
   const phone = String(config.public.contactPhoneDisplay || '+971 50 000 0000')
   const whatsapp = String(config.public.whatsappPhone || '971500000000')
 
