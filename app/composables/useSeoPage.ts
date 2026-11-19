@@ -17,7 +17,8 @@ export const useSeoPage = (meta: MaybeRefOrGetter<SeoPageMeta>) => {
   useSeoMeta({
     title: () => resolved.value.title,
     description: () => resolved.value.description,
-    keywords: () => resolved.value.keywords,
+    // Do not dump keyword research into <meta name="keywords"> — Google ignores it
+    // and stuffing hurts trust. Keywords belong in title, H1, and body copy.
     ogTitle: () => resolved.value.title,
     ogDescription: () => resolved.value.description,
     ogType: 'website',
