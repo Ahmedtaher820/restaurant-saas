@@ -95,7 +95,7 @@ const coverageItems = computed(() => servicesStore.coverageItems)
       >
         <img
           :src="item.image"
-          :alt="t(item.titleKey)"
+          :alt="t(item.imageAltKey)"
           width="400"
           height="268"
           loading="lazy"
