@@ -56,7 +56,7 @@ export default defineNuxtPlugin(() => {
               name: 'Mashawirk',
               alternateName: 'مشاويرك',
               url: siteUrl,
-              image: `${siteUrl}/images/hero-960.webp`,
+              image: `${siteUrl}/images/og-default.jpg`,
               logo: `${siteUrl}/icons/icon-512.png`,
               telephone: phone,
               parentOrganization: { '@id': organizationId },
