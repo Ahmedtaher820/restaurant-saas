@@ -10,8 +10,9 @@
  **************************************/
 //#region Imports Components
 import AppHeader from '~/components/layout/AppHeader.vue'
+import AppFooter from '~/components/layout/AppFooter.vue'
 import PwaInstallGuide from '~/components/shared/PwaInstallGuide.vue'
-// Footer / FAB stay Lazy*; install guide must be eager so the modal can open
+// FAB stays Lazy*; footer + install guide are eager (footer must SSR for crawl/UX)
 //#endregion
 
 /***************************************
@@ -88,7 +89,7 @@ onMounted(() => {
       <slot />
     </main>
 
-    <LazyAppFooter hydrate-on-visible />
+    <AppFooter />
 
     <ClientOnly>
       <LazyStickyMobileCta hydrate-on-idle />
