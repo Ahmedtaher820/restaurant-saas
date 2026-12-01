@@ -297,6 +297,23 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
+### Phase 7.5 — AI-powered menu importer
+
+**Deliverables**
+
+- [x] Multi-image + multi-page PDF uploads with preserved originals (`MENU_IMPORT_SOURCE`).
+- [x] Async DB-backed jobs (parse → extract → crop → dedupe); upload HTTP returns immediately.
+- [x] Provider abstraction (`stub` / `openai`) with backend-only credentials.
+- [x] Draft categories/products with per-field confidence; never invent missing prices/names.
+- [x] Product-photo crop candidates (reject decorative/collage/ambiguous) stored via R2/local (`MENU_IMPORT_CROP`).
+- [x] Admin review/edit/approve/publish into existing menu APIs; publish defaults unavailable.
+- [x] Retry without duplicating fingerprint-stable drafts; tenant isolation + daily quotas.
+- [x] Unit/e2e tests + `docs/MENU_IMPORT.md`.
+
+**Exit criteria:** Owner can upload menu media, review draft extraction, and publish approved items into the live catalog without auto-publish.
+
+---
+
 ### Phase 6 — Ordering & restaurant operations
 
 **Deliverables**

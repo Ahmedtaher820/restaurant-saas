@@ -43,7 +43,8 @@
       "branding": "الهوية والوسائط",
       "locales": "اللغات",
       "menu": "القائمة",
-      "tables": "الطاولات وQR"
+      "tables": "الطاولات وQR",
+      "menuImport": "استيراد القائمة"
     }
   },
   "DashboardPage": {
@@ -217,5 +218,29 @@
     "addToCart": "أضف إلى السلة",
     "quantity": "الكمية",
     "close": "إغلاق"
+  },
+  "MenuImportPage": {
+    "title": "استيراد القائمة بالذكاء الاصطناعي",
+    "description": "ارفع صور القائمة أو ملفات PDF متعددة الصفحات. المعالجة تتم في الخلفية وتنشئ مسودة للمراجعة — دون نشر تلقائي.",
+    "loading": "جاري تحميل عمليات الاستيراد…",
+    "loadingDetail": "جاري تحميل التفاصيل…",
+    "startImport": "بدء استيراد جديد",
+    "imports": "عمليات الاستيراد",
+    "detailTitle": "تفاصيل الاستيراد",
+    "status": "الحالة",
+    "progress": "ملفات {filesDone}/{filesTotal} (فشل {filesFailed}) · صفحات {pagesDone}/{pagesTotal} (فشل {pagesFailed})",
+    "uploadLabel": "ارفع صوراً أو PDF",
+    "uploadFailed": "فشل الرفع",
+    "retryFailed": "إعادة محاولة المهام الفاشلة",
+    "publishApproved": "نشر المسودات المعتمدة",
+    "publishFailed": "فشل النشر — أكمل الأسعار/الأسماء الناقصة أولاً",
+    "files": "الملفات المصدر",
+    "draftProducts": "منتجات المسودة",
+    "missingPrice": "السعر غير موجود (لن يُختلق)",
+    "incomplete": "غير مكتمل",
+    "duplicate": "مكرر",
+    "confidence": "ثقة الحقول",
+    "approve": "اعتماد",
+    "reject": "رفض"
   }
 }

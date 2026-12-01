@@ -43,6 +43,7 @@ async function bootstrap(): Promise<void> {
       .addTag('admin-restaurants')
       .addTag('admin-media')
       .addTag('admin-menu')
+      .addTag('admin-menu-import')
       .addTag('admin-tables')
       .addTag('public-qr')
       .addTag('public-menu')

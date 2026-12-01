@@ -12,6 +12,7 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/auth/guards/roles.guard';
 import { HealthModule } from './modules/health/health.module';
 import { MediaModule } from './modules/media/media.module';
+import { MenuImportModule } from './modules/menu-import/menu-import.module';
 import { MenuModule } from './modules/menu/menu.module';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module';
 import { TablesModule } from './modules/tables/tables.module';
@@ -42,6 +43,7 @@ import { PrismaModule } from './prisma/prisma.module';
     RestaurantsModule,
     MediaModule,
     MenuModule,
+    MenuImportModule,
     TablesModule,
     HealthModule,
   ],

@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Menu Import (Phase 7.5)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "AI menu importer admin APIs. Requires restaurant owner cookies. baseUrl=http://localhost:3001/api/v1"
+  },
+  "variable": [
+    { "key": "csrfToken", "value": "" },
+    { "key": "importId", "value": "" },
+    { "key": "objectKey", "value": "" },
+    { "key": "contentHash", "value": "" },
+    { "key": "draftProductId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. CSRF",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/csrf" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('csrfToken', json.csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Create import",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"options\": { \"translateMissing\": true, \"detectProductImages\": true }\n}"
+        },
+        "url": "{{baseUrl}}/admin/menu-imports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('importId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Presign source file",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mimeType\": \"image/png\",\n  \"byteSize\": 12345,\n  \"fileName\": \"menu.png\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/menu-imports/{{importId}}/files/presign"
+      }
+    },
+    {
+      "name": "3. Get import (poll progress)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/menu-imports/{{importId}}"
+      }
+    },
+    {
+      "name": "4. Retry failed jobs",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/admin/menu-imports/{{importId}}/retry"
+      }
+    },
+    {
+      "name": "5. Publish approved drafts",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approvedOnly\": true,\n  \"publishAsUnavailable\": true\n}"
+        },
+        "url": "{{baseUrl}}/admin/menu-imports/{{importId}}/publish"
+      }
+    }
+  ]
+}

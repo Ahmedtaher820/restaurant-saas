@@ -9,6 +9,8 @@ export const MediaPurpose = {
   COVER: 'COVER',
   CATEGORY: 'CATEGORY',
   OTHER: 'OTHER',
+  MENU_IMPORT_SOURCE: 'MENU_IMPORT_SOURCE',
+  MENU_IMPORT_CROP: 'MENU_IMPORT_CROP',
 } as const;
 
 /** @see MediaPurpose */
@@ -25,10 +27,16 @@ const ALLOWED_IMAGE_MIME = [
 
 export const allowedImageMimeSchema = z.enum(ALLOWED_IMAGE_MIME);
 
-/** Request a short-lived upload target for a restaurant media object. */
+/** Standard branding/product image uploads (5MB). */
 export const mediaPresignRequestSchema = z
   .object({
-    purpose: mediaPurposeSchema,
+    purpose: z.enum([
+      MediaPurpose.PRODUCT,
+      MediaPurpose.LOGO,
+      MediaPurpose.COVER,
+      MediaPurpose.CATEGORY,
+      MediaPurpose.OTHER,
+    ]),
     mimeType: allowedImageMimeSchema,
     byteSize: z.number().int().positive().max(5 * 1024 * 1024),
     fileName: z.string().min(1).max(200).optional(),
@@ -57,7 +65,13 @@ export type MediaPresignResponse = z.infer<typeof mediaPresignResponseSchema>;
 export const mediaConfirmRequestSchema = z
   .object({
     objectKey: z.string().min(1).max(512),
-    purpose: mediaPurposeSchema,
+    purpose: z.enum([
+      MediaPurpose.PRODUCT,
+      MediaPurpose.LOGO,
+      MediaPurpose.COVER,
+      MediaPurpose.CATEGORY,
+      MediaPurpose.OTHER,
+    ]),
     mimeType: allowedImageMimeSchema,
     byteSize: z.number().int().positive().max(5 * 1024 * 1024),
   })

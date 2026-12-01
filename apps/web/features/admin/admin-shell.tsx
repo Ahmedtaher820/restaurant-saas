@@ -17,6 +17,7 @@ import { LoadingState } from '@/components/ui/loading-state';
 const NAV_ITEMS = [
   { href: '/admin/dashboard', key: 'overview' as const },
   { href: '/admin/menu', key: 'menu' as const },
+  { href: '/admin/menu-import', key: 'menuImport' as const },
   { href: '/admin/tables', key: 'tables' as const },
   { href: '/admin/restaurant', key: 'profile' as const },
   { href: '/admin/restaurant/branding', key: 'branding' as const },

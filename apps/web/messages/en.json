@@ -43,7 +43,8 @@
       "branding": "Branding & media",
       "locales": "Languages",
       "menu": "Menu",
-      "tables": "Tables & QR"
+      "tables": "Tables & QR",
+      "menuImport": "Menu import"
     }
   },
   "DashboardPage": {
@@ -217,5 +218,29 @@
     "addToCart": "Add to cart",
     "quantity": "Quantity",
     "close": "Close"
+  },
+  "MenuImportPage": {
+    "title": "AI menu import",
+    "description": "Upload menu images or multi-page PDFs. Extraction runs in the background and creates a draft for review — never auto-publishes.",
+    "loading": "Loading imports…",
+    "loadingDetail": "Loading import detail…",
+    "startImport": "Start new import",
+    "imports": "Recent imports",
+    "detailTitle": "Import detail",
+    "status": "Status",
+    "progress": "Files {filesDone}/{filesTotal} (failed {filesFailed}) · Pages {pagesDone}/{pagesTotal} (failed {pagesFailed})",
+    "uploadLabel": "Upload images or PDFs",
+    "uploadFailed": "Upload failed",
+    "retryFailed": "Retry failed jobs",
+    "publishApproved": "Publish approved drafts",
+    "publishFailed": "Publish failed — fill missing prices/names first",
+    "files": "Source files",
+    "draftProducts": "Draft products",
+    "missingPrice": "Price missing (will not invent)",
+    "incomplete": "Incomplete",
+    "duplicate": "Duplicate",
+    "confidence": "Field confidence",
+    "approve": "Approve",
+    "reject": "Reject"
   }
 }

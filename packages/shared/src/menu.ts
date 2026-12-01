@@ -105,6 +105,7 @@ export const createProductSchema = z
     isAvailable: z.boolean().optional(),
     sortOrder: z.number().int().min(0).max(10_000).optional(),
     allergens: z.array(z.string().min(1).max(64)).max(32).optional(),
+    attributes: z.record(z.unknown()).optional(),
   })
   .strict()
   .superRefine((value, ctx) => {

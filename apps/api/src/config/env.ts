@@ -53,6 +53,30 @@ const envSchema = z
     PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
     QR_DEFAULT_LOCALE: z.enum(['ar', 'en']).default('ar'),
     QR_TOKEN_TTL_DAYS: z.coerce.number().int().positive().max(3650).optional(),
+    MENU_IMPORT_ENABLED: booleanFromEnv.default(true),
+    MENU_IMPORT_PROVIDER: z.enum(['stub', 'openai']).default('stub'),
+    OPENAI_API_KEY: z.string().optional(),
+    OPENAI_MENU_MODEL: z.string().default('gpt-4o'),
+    MENU_IMPORT_MAX_FILES_PER_IMPORT: z.coerce.number().int().positive().default(20),
+    MENU_IMPORT_MAX_FILE_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(20 * 1024 * 1024),
+    MENU_IMPORT_MAX_PAGES_PER_FILE: z.coerce.number().int().positive().default(30),
+    MENU_IMPORT_MAX_PAGES_PER_DAY: z.coerce.number().int().positive().default(200),
+    MENU_IMPORT_MAX_CONCURRENT_JOBS: z.coerce.number().int().positive().default(2),
+    MENU_IMPORT_WORKER_POLL_MS: z.coerce.number().int().positive().default(2000),
+    MENU_IMPORT_IMAGE_CONFIDENCE_MIN: z.coerce.number().min(0).max(1).default(0.72),
+  })
+  .superRefine((env, ctx) => {
+    if (env.MENU_IMPORT_PROVIDER === 'openai' && !env.OPENAI_API_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['OPENAI_API_KEY'],
+        message: 'OPENAI_API_KEY is required when MENU_IMPORT_PROVIDER=openai',
+      });
+    }
   })
   .superRefine((env, ctx) => {
     if (env.MEDIA_STORAGE === 'r2') {

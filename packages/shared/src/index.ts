@@ -5,6 +5,7 @@ export * from './health';
 export * from './locale';
 export * from './media';
 export * from './menu';
+export * from './menu-import';
 export * from './public-menu';
 export * from './tables';
 export * from './tenant';

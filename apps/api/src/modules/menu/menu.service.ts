@@ -358,6 +358,7 @@ export class MenuService {
           isAvailable: input.isAvailable ?? true,
           sortOrder,
           allergens: input.allergens ?? undefined,
+          attributes: (input.attributes as Prisma.InputJsonValue | undefined) ?? undefined,
         },
         include: productInclude,
       });
@@ -541,12 +542,19 @@ export class MenuService {
 
   private async requireProductImage(restaurantId: string, mediaAssetId: string) {
     const asset = await this.prisma.mediaAsset.findFirst({
-      where: { id: mediaAssetId, restaurantId, purpose: MediaPurpose.PRODUCT },
+      where: {
+        id: mediaAssetId,
+        restaurantId,
+        purpose: {
+          in: [MediaPurpose.PRODUCT, MediaPurpose.MENU_IMPORT_CROP],
+        },
+      },
     });
     if (!asset) {
       throw new BadRequestException({
         code: 'PRODUCT_IMAGE_INVALID',
-        message: 'Media asset must be a PRODUCT image owned by this restaurant',
+        message:
+          'Media asset must be a PRODUCT or MENU_IMPORT_CROP image owned by this restaurant',
       });
     }
     return asset;

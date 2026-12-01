@@ -44,6 +44,58 @@ enum MediaPurpose {
   COVER
   CATEGORY
   OTHER
+  MENU_IMPORT_SOURCE
+  MENU_IMPORT_CROP
+}
+
+enum MenuImportStatus {
+  OPEN
+  QUEUED
+  PROCESSING
+  NEEDS_REVIEW
+  PARTIAL_FAILED
+  FAILED
+  PUBLISHED
+  CANCELLED
+}
+
+enum MenuImportFileStatus {
+  UPLOADED
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum MenuImportJobKind {
+  PARSE_FILE
+  EXTRACT_PAGE
+  DETECT_IMAGES
+  DEDUPE_FINALIZE
+}
+
+enum MenuImportJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum MenuImportDraftStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+  PUBLISHED
+  SKIPPED_DUPLICATE
+}
+
+enum MenuImportImageStatus {
+  NONE
+  CANDIDATE
+  CONFIRMED
+  REJECTED_DECORATIVE
+  REJECTED_AMBIGUOUS
 }
 
 enum QrTokenStatus {
@@ -84,6 +136,7 @@ model User {
   orderStatusEvents   OrderStatusEvent[]
   auditLogs           AuditLog[]
   authSessions        AuthSession[]
+  menuImportsCreated  MenuImport[]       @relation("MenuImportCreatedBy")
 
   @@map("users")
 }
@@ -147,6 +200,13 @@ model Restaurant {
   orderStatusEvents  OrderStatusEvent[]
   auditLogs          AuditLog[]
   idempotencyKeys    IdempotencyKey[]
+  menuImports        MenuImport[]
+  menuImportFiles    MenuImportSourceFile[]
+  menuImportPages    MenuImportPage[]
+  menuImportJobs     MenuImportJob[]
+  menuImportDraftCategories MenuImportDraftCategory[]
+  menuImportDraftProducts   MenuImportDraftProduct[]
+  menuImportUsageDays       MenuImportUsageDaily[]
 
   @@map("restaurants")
 }
@@ -266,6 +326,8 @@ model Product {
   isAvailable     Boolean   @default(true) @map("is_available")
   sortOrder       Int       @default(0) @map("sort_order")
   allergens       Json?
+  /// Optional structured extras from imports (sizes, variants, add-ons, combos).
+  attributes      Json?
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
@@ -274,6 +336,7 @@ model Product {
   category   Category    @relation(fields: [categoryId], references: [id])
   imageAsset MediaAsset? @relation(fields: [imageAssetId], references: [id])
   orderItems OrderItem[]
+  importDrafts MenuImportDraftProduct[]
 
   @@index([restaurantId, categoryId, sortOrder])
   @@map("products")
@@ -295,9 +358,199 @@ model MediaAsset {
   products            Product[]
   logoForRestaurants  Restaurant[] @relation("RestaurantLogo")
   coverForRestaurants Restaurant[] @relation("RestaurantCover")
+  menuImportSources   MenuImportSourceFile[] @relation("ImportSourceMedia")
+  menuImportCrops     MenuImportDraftProduct[] @relation("ImportCropMedia")
 
   @@index([restaurantId])
   @@map("media_assets")
+}
+
+/**
+ * AI menu import session (draft-only until an admin publishes).
+ */
+model MenuImport {
+  id           String           @id @default(uuid()) @db.Uuid
+  restaurantId String           @map("restaurant_id") @db.Uuid
+  status       MenuImportStatus @default(OPEN)
+  createdById  String           @map("created_by") @db.Uuid
+  options      Json             @default("{}")
+  progress     Json             @default("{}")
+  errorSummary String?          @map("error_summary")
+  publishedAt  DateTime?        @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  restaurant      Restaurant               @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createdBy       User                     @relation("MenuImportCreatedBy", fields: [createdById], references: [id])
+  sourceFiles     MenuImportSourceFile[]
+  pages           MenuImportPage[]
+  jobs            MenuImportJob[]
+  draftCategories MenuImportDraftCategory[]
+  draftProducts   MenuImportDraftProduct[]
+
+  @@index([restaurantId, createdAt])
+  @@index([restaurantId, status])
+  @@map("menu_imports")
+}
+
+model MenuImportSourceFile {
+  id            String               @id @default(uuid()) @db.Uuid
+  importId      String               @map("import_id") @db.Uuid
+  restaurantId  String               @map("restaurant_id") @db.Uuid
+  mediaAssetId  String               @map("media_asset_id") @db.Uuid
+  fileName      String               @map("file_name")
+  mimeType      String               @map("mime_type")
+  byteSize      Int                  @map("byte_size")
+  contentHash   String               @map("content_hash")
+  pageCount     Int                  @default(1) @map("page_count")
+  status        MenuImportFileStatus @default(UPLOADED)
+  errorCode     String?              @map("error_code")
+  errorMessage  String?              @map("error_message")
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  import     MenuImport   @relation(fields: [importId], references: [id], onDelete: Cascade)
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset   @relation("ImportSourceMedia", fields: [mediaAssetId], references: [id])
+  pages      MenuImportPage[]
+  jobs       MenuImportJob[]
+
+  @@unique([importId, contentHash])
+  @@index([restaurantId, importId])
+  @@map("menu_import_source_files")
+}
+
+model MenuImportPage {
+  id           String               @id @default(uuid()) @db.Uuid
+  importId     String               @map("import_id") @db.Uuid
+  sourceFileId String               @map("source_file_id") @db.Uuid
+  restaurantId String               @map("restaurant_id") @db.Uuid
+  pageIndex    Int                  @map("page_index")
+  status       MenuImportFileStatus @default(QUEUED)
+  errorCode    String?              @map("error_code")
+  errorMessage String?              @map("error_message")
+  rawText      String?              @map("raw_text")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  import     MenuImport           @relation(fields: [importId], references: [id], onDelete: Cascade)
+  sourceFile MenuImportSourceFile @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+  restaurant Restaurant           @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  jobs       MenuImportJob[]
+
+  @@unique([sourceFileId, pageIndex])
+  @@index([restaurantId, importId])
+  @@map("menu_import_pages")
+}
+
+model MenuImportJob {
+  id             String              @id @default(uuid()) @db.Uuid
+  importId       String              @map("import_id") @db.Uuid
+  restaurantId   String              @map("restaurant_id") @db.Uuid
+  sourceFileId   String?             @map("source_file_id") @db.Uuid
+  pageId         String?             @map("page_id") @db.Uuid
+  kind           MenuImportJobKind
+  status         MenuImportJobStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(3) @map("max_attempts")
+  idempotencyKey String              @map("idempotency_key")
+  lockedAt       DateTime?           @map("locked_at") @db.Timestamptz(6)
+  lockedBy       String?             @map("locked_by")
+  lastError      String?             @map("last_error")
+  result         Json?
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  import     MenuImport            @relation(fields: [importId], references: [id], onDelete: Cascade)
+  restaurant Restaurant            @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  sourceFile MenuImportSourceFile? @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+  page       MenuImportPage?       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([importId, idempotencyKey])
+  @@index([status, lockedAt, createdAt])
+  @@index([restaurantId, importId])
+  @@map("menu_import_jobs")
+}
+
+model MenuImportDraftCategory {
+  id                    String                @id @default(uuid()) @db.Uuid
+  importId              String                @map("import_id") @db.Uuid
+  restaurantId          String                @map("restaurant_id") @db.Uuid
+  nameI18n              Json                  @map("name_i18n")
+  descriptionI18n       Json?                 @map("description_i18n")
+  nameConfidence        Float?                @map("name_confidence")
+  descriptionConfidence Float?                @map("description_confidence")
+  sortOrder             Int                   @default(0) @map("sort_order")
+  fingerprint           String
+  status                MenuImportDraftStatus @default(DRAFT)
+  publishedCategoryId   String?               @map("published_category_id") @db.Uuid
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  import        MenuImport             @relation(fields: [importId], references: [id], onDelete: Cascade)
+  restaurant    Restaurant             @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  draftProducts MenuImportDraftProduct[]
+
+  @@unique([importId, fingerprint])
+  @@index([restaurantId, importId])
+  @@map("menu_import_draft_categories")
+}
+
+model MenuImportDraftProduct {
+  id                         String                 @id @default(uuid()) @db.Uuid
+  importId                   String                 @map("import_id") @db.Uuid
+  restaurantId               String                 @map("restaurant_id") @db.Uuid
+  draftCategoryId            String?                @map("draft_category_id") @db.Uuid
+  nameI18n                   Json                   @map("name_i18n")
+  descriptionI18n            Json?                  @map("description_i18n")
+  priceMinor                 Int?                   @map("price_minor")
+  currency                   String?                @db.Char(3)
+  sizeLabel                  String?                @map("size_label")
+  variants                   Json?
+  addOns                     Json?                  @map("add_ons")
+  extras                     Json?
+  isCombo                    Boolean                @default(false) @map("is_combo")
+  fieldConfidences           Json                   @default("{}") @map("field_confidences")
+  fingerprint                String
+  duplicateOfId              String?                @map("duplicate_of_id") @db.Uuid
+  sourcePageIndexes          Json                   @default("[]") @map("source_page_indexes")
+  sourceFileIds              Json                   @default("[]") @map("source_file_ids")
+  croppedImageAssetId        String?                @map("cropped_image_asset_id") @db.Uuid
+  imageAssociationConfidence Float?                 @map("image_association_confidence")
+  imageStatus                MenuImportImageStatus  @default(NONE) @map("image_status")
+  status                     MenuImportDraftStatus  @default(DRAFT)
+  publishedProductId         String?                @map("published_product_id") @db.Uuid
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  import            MenuImport              @relation(fields: [importId], references: [id], onDelete: Cascade)
+  restaurant        Restaurant              @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  draftCategory     MenuImportDraftCategory? @relation(fields: [draftCategoryId], references: [id], onDelete: SetNull)
+  croppedImageAsset MediaAsset?             @relation("ImportCropMedia", fields: [croppedImageAssetId], references: [id], onDelete: SetNull)
+  publishedProduct  Product?                @relation(fields: [publishedProductId], references: [id], onDelete: SetNull)
+  duplicateOf       MenuImportDraftProduct? @relation("DraftDuplicates", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates        MenuImportDraftProduct[] @relation("DraftDuplicates")
+
+  @@unique([importId, fingerprint])
+  @@index([restaurantId, importId, status])
+  @@map("menu_import_draft_products")
+}
+
+model MenuImportUsageDaily {
+  id              String   @id @default(uuid()) @db.Uuid
+  restaurantId    String   @map("restaurant_id") @db.Uuid
+  day             DateTime @db.Date
+  filesProcessed  Int      @default(0) @map("files_processed")
+  pagesProcessed  Int      @default(0) @map("pages_processed")
+  aiCalls         Int      @default(0) @map("ai_calls")
+  imagesCropped   Int      @default(0) @map("images_cropped")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, day])
+  @@map("menu_import_usage_daily")
 }
 
 model DiningTable {

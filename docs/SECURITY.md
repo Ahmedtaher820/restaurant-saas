@@ -215,6 +215,7 @@ Request
 Decorators:
 
 - `@Public()` — skip JWT (e.g. health, QR validate, public menu GET)
+- Menu import mutations require OWNER/MANAGER; AI provider keys stay on the API (`OPENAI_API_KEY`); import tables are RLS-scoped by `restaurant_id` (see `docs/MENU_IMPORT.md`)
 - `@Roles(...)`
 - `@RequireFeatures('QR_ORDERING')`
 

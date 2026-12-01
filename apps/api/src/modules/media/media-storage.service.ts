@@ -1,9 +1,9 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, normalize, sep } from 'node:path';
 
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   BadRequestException,
@@ -116,6 +116,93 @@ export class MediaStorageService {
   }
 
   /**
+   * Reads object bytes from local disk or R2 (server-side worker use).
+   */
+  async readObjectBytes(objectKey: string): Promise<Buffer> {
+    this.assertSafeObjectKey(objectKey);
+    if (this.env.MEDIA_STORAGE === 'r2') {
+      const client = this.createR2Client();
+      const result = await client.send(
+        new GetObjectCommand({
+          Bucket: this.env.R2_BUCKET!,
+          Key: objectKey,
+        }),
+      );
+      const bytes = await result.Body?.transformToByteArray();
+      if (!bytes) {
+        throw new NotFoundException({
+          code: 'MEDIA_FILE_MISSING',
+          message: 'Media file not found',
+        });
+      }
+      return Buffer.from(bytes);
+    }
+
+    const absolutePath = this.absolutePathForKey(objectKey);
+    if (!existsSync(absolutePath)) {
+      throw new NotFoundException({
+        code: 'MEDIA_FILE_MISSING',
+        message: 'Media file not found',
+      });
+    }
+    return readFile(absolutePath);
+  }
+
+  /**
+   * Writes object bytes from a trusted server process (cropped product images).
+   */
+  async putObjectBytes(input: {
+    restaurantId: string;
+    purpose: MediaPurpose;
+    mimeType: string;
+    body: Buffer;
+    fileName?: string;
+  }): Promise<{ objectKey: string; publicUrl: string; byteSize: number }> {
+    const objectKey = this.buildObjectKey(
+      input.restaurantId,
+      input.purpose,
+      input.fileName,
+    );
+    this.assertTenantObjectKey(input.restaurantId, objectKey);
+
+    if (this.env.MEDIA_STORAGE === 'r2') {
+      const client = this.createR2Client();
+      await client.send(
+        new PutObjectCommand({
+          Bucket: this.env.R2_BUCKET!,
+          Key: objectKey,
+          Body: input.body,
+          ContentType: input.mimeType,
+        }),
+      );
+    } else {
+      const absolutePath = this.absolutePathForKey(objectKey);
+      await mkdir(dirname(absolutePath), { recursive: true });
+      await writeFile(absolutePath, input.body);
+    }
+
+    return {
+      objectKey,
+      publicUrl: this.publicUrlForKey(objectKey),
+      byteSize: input.body.byteLength,
+    };
+  }
+
+  private createR2Client(): S3Client {
+    const endpoint =
+      this.env.R2_ENDPOINT ??
+      `https://${this.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+    return new S3Client({
+      region: 'auto',
+      endpoint,
+      credentials: {
+        accessKeyId: this.env.R2_ACCESS_KEY_ID!,
+        secretAccessKey: this.env.R2_SECRET_ACCESS_KEY!,
+      },
+    });
+  }
+
+  /**
    * Ensures an object key belongs to the given restaurant prefix.
    */
   assertTenantObjectKey(restaurantId: string, objectKey: string): void {
@@ -147,19 +234,7 @@ export class MediaStorageService {
     mimeType: string;
     expiresAt: Date;
   }): Promise<MediaPresignResponse> {
-    const endpoint =
-      this.env.R2_ENDPOINT ??
-      `https://${this.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
-
-    const client = new S3Client({
-      region: 'auto',
-      endpoint,
-      credentials: {
-        accessKeyId: this.env.R2_ACCESS_KEY_ID!,
-        secretAccessKey: this.env.R2_SECRET_ACCESS_KEY!,
-      },
-    });
-
+    const client = this.createR2Client();
     const command = new PutObjectCommand({
       Bucket: this.env.R2_BUCKET!,
       Key: input.objectKey,
@@ -181,7 +256,7 @@ export class MediaStorageService {
     };
   }
 
-  private buildObjectKey(
+  buildObjectKey(
     restaurantId: string,
     purpose: MediaPurpose,
     fileName?: string,
