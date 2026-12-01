@@ -1,6 +1,6 @@
 # Implementation Plan — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phases 0–5 implemented (… → admin dashboard → dynamic menu).  
+> **Status:** Phases 0–6 implemented (… → menu → tables/QR).  
 > **Last updated:** 2026-12-01
 
 ---
@@ -265,16 +265,30 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 5b — Tables, QR, public menu (next)
+### Phase 6 — Tables & QR management
 
 **Deliverables**
 
-- Dining tables CRUD.
-- QR mint / rotate / revoke / validate + public redirect route.
-- Order session cookie issuance.
+- [x] Dining table create / edit / deactivate (tenant-scoped).
+- [x] Cryptographically secure QR mint (HMAC hash at rest; raw returned once).
+- [x] QR validate / revoke / regenerate APIs.
+- [x] QR PNG generation + download from mint/regenerate.
+- [x] Public `/q/{token}` resolves restaurant + table (never trusts client ids).
+- [x] Automated tests: valid, invalid, tampered, revoked, rotated, expired.
+- [x] Postman examples + RLS on `dining_tables` / `qr_tokens`.
+
+**Exit criteria:** QR e2e green; cross-tenant table ops denied; secrets never persisted.
+
+---
+
+### Phase 6b — Public menu & order session (next)
+
+**Deliverables**
+
+- Order session cookie issuance after QR validate.
 - Public menu read API + public menu UI (read-only).
 
-**Exit criteria:** QR validate security tests; public menu renders for active restaurant; cross-tenant catalog tests pass.
+**Exit criteria:** Public menu renders for active restaurant; cross-tenant catalog tests pass.
 
 ---
 

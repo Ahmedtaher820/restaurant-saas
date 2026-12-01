@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
  * Generates a URL-safe opaque token.
@@ -16,6 +16,16 @@ export function generateOpaqueToken(bytes = 32): string {
  */
 export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
+}
+
+/**
+ * HMAC-SHA256 hash for QR tokens (pepper required). Never store the raw QR secret.
+ *
+ * @param token - Raw high-entropy QR token
+ * @param pepper - Server-side QR pepper
+ */
+export function hashQrToken(token: string, pepper: string): string {
+  return createHmac('sha256', pepper).update(token).digest('hex');
 }
 
 /**

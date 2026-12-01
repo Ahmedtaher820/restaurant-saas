@@ -42,7 +42,8 @@
       "profile": "ملف المطعم",
       "branding": "الهوية والوسائط",
       "locales": "اللغات",
-      "menu": "القائمة"
+      "menu": "القائمة",
+      "tables": "الطاولات وQR"
     }
   },
   "DashboardPage": {
@@ -156,5 +157,46 @@
     "productDeleted": "تم حذف المنتج",
     "imageAttached": "تم ربط صورة المنتج",
     "error": "فشل الطلب"
+  },
+  "TablesPage": {
+    "title": "الطاولات وQR",
+    "description": "أنشئ الطاولات وأصدر رموز QR آمنة أو أدرها أو ألغها. لا تُخزَّن الأسرار الخام.",
+    "emptyTitle": "لا طاولات بعد",
+    "emptyBody": "أضف طاولة لإصدار رمز QR فريد.",
+    "addTable": "إضافة طاولة",
+    "code": "رمز الطاولة",
+    "seats": "المقاعد",
+    "nameAr": "الاسم (عربي)",
+    "nameEn": "الاسم (إنجليزي)",
+    "create": "إنشاء طاولة + QR",
+    "saving": "جاري الحفظ…",
+    "delete": "حذف",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف",
+    "activated": "تم تفعيل الطاولة",
+    "deactivated": "تم إيقاف الطاولة (وأُلغي QR)",
+    "deleted": "تم حذف الطاولة",
+    "regenerateQr": "إعادة إصدار QR",
+    "revokeQr": "إلغاء QR",
+    "qrRevoked": "تم إلغاء QR",
+    "qrRotated": "QR جديد جاهز — حمّله وأعد طباعة الملصق",
+    "tableCreated": "تم إنشاء الطاولة مع QR آمن",
+    "qrReady": "QR جاهز للتحميل",
+    "qrReadyBody": "يُعرض الرمز الخام مرة واحدة. حمّل PNG الآن؛ إعادة الإصدار تُبطل الملصقات السابقة.",
+    "downloadQr": "تحميل PNG",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "noQr": "لا يوجد QR نشط",
+    "qrStatus": "QR {status}",
+    "seatsCount": "{count} مقاعد",
+    "seatsUnknown": "المقاعد غير محددة",
+    "readOnly": "يمكن للموظفين العرض دون تعديل QR.",
+    "error": "فشل الطلب"
+  },
+  "QrEntryPage": {
+    "title": "فتح طاولتك",
+    "validating": "جاري التحقق من QR…",
+    "redirecting": "جاري الانتقال إلى القائمة…",
+    "invalid": "رمز QR غير صالح أو لم يعد نشطاً."
   }
 }

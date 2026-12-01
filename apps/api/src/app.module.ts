@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MediaModule } from './modules/media/media.module';
 import { MenuModule } from './modules/menu/menu.module';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module';
+import { TablesModule } from './modules/tables/tables.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
 import { TenantGuard } from './modules/tenancy/tenant.guard';
 import { PrismaModule } from './prisma/prisma.module';
@@ -41,6 +42,7 @@ import { PrismaModule } from './prisma/prisma.module';
     RestaurantsModule,
     MediaModule,
     MenuModule,
+    TablesModule,
     HealthModule,
   ],
   providers: [

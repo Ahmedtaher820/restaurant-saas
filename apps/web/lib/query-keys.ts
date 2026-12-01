@@ -9,4 +9,5 @@ export const queryKeys = {
   categories: ['admin', 'categories'] as const,
   products: (categoryId?: string | null) =>
     ['admin', 'products', categoryId ?? 'all'] as const,
+  tables: ['admin', 'tables'] as const,
 };

@@ -517,6 +517,33 @@ button:disabled {
   padding-top: 1rem;
 }
 
+.qr-preview {
+  width: min(280px, 100%);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.qr-download-panel .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.table-row {
+  grid-template-columns: 1fr auto;
+}
+
+a.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .admin-shell,
   .admin-shell.sidebar-collapsed {

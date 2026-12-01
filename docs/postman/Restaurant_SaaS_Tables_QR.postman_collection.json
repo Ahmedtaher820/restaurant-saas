@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Tables & QR (Phase 6)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Dining table CRUD + secure QR mint/validate/revoke. baseUrl=http://localhost:3001/api/v1. Login as a restaurant owner first."
+  },
+  "variable": [
+    { "key": "csrfToken", "value": "" },
+    { "key": "tableId", "value": "" },
+    { "key": "rawQrToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. CSRF",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/csrf" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": ["pm.collectionVariables.set('csrfToken', pm.response.json().csrfToken);"] }
+      }]
+    },
+    {
+      "name": "1. Login owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{ownerPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": ["pm.collectionVariables.set('csrfToken', pm.response.json().csrfToken);"] }
+      }]
+    },
+    {
+      "name": "2. Create table + mint QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"T-12\",\n  \"nameI18n\": { \"ar\": \"طاولة 12\", \"en\": \"Table 12\" },\n  \"seats\": 4\n}"
+        },
+        "url": "{{baseUrl}}/admin/tables"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('tableId', json.table.id);",
+            "pm.collectionVariables.set('rawQrToken', json.qr.rawToken);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3. Validate QR (public)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{rawQrToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/public/qr/validate"
+      }
+    },
+    {
+      "name": "4. Regenerate QR",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "url": "{{baseUrl}}/admin/tables/{{tableId}}/qr/regenerate"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": ["pm.collectionVariables.set('rawQrToken', pm.response.json().rawToken);"]
+        }
+      }]
+    },
+    {
+      "name": "5. Revoke QR",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+        "url": "{{baseUrl}}/admin/tables/{{tableId}}/qr/revoke"
+      }
+    },
+    {
+      "name": "6. Deactivate table",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" },
+        "url": "{{baseUrl}}/admin/tables/{{tableId}}"
+      }
+    }
+  ]
+}

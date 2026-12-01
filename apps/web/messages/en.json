@@ -42,7 +42,8 @@
       "profile": "Restaurant profile",
       "branding": "Branding & media",
       "locales": "Languages",
-      "menu": "Menu"
+      "menu": "Menu",
+      "tables": "Tables & QR"
     }
   },
   "DashboardPage": {
@@ -156,5 +157,46 @@
     "productDeleted": "Product deleted",
     "imageAttached": "Product image attached",
     "error": "Request failed"
+  },
+  "TablesPage": {
+    "title": "Tables & QR",
+    "description": "Create tables, mint secure QR codes, rotate or revoke them. Raw QR secrets are never stored.",
+    "emptyTitle": "No tables yet",
+    "emptyBody": "Add a table to generate its unique QR token.",
+    "addTable": "Add table",
+    "code": "Table code",
+    "seats": "Seats",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "create": "Create table + QR",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activated": "Table activated",
+    "deactivated": "Table deactivated (QR revoked)",
+    "deleted": "Table deleted",
+    "regenerateQr": "Regenerate QR",
+    "revokeQr": "Revoke QR",
+    "qrRevoked": "QR revoked",
+    "qrRotated": "New QR ready — download and reprint the sticker",
+    "tableCreated": "Table created with a secure QR",
+    "qrReady": "QR ready to download",
+    "qrReadyBody": "This raw token is shown once. Download the PNG now; regenerating invalidates previous stickers.",
+    "downloadQr": "Download PNG",
+    "active": "Active",
+    "inactive": "Inactive",
+    "noQr": "No active QR",
+    "qrStatus": "QR {status}",
+    "seatsCount": "{count} seats",
+    "seatsUnknown": "Seats unset",
+    "readOnly": "Staff can view tables but cannot change QR codes.",
+    "error": "Request failed"
+  },
+  "QrEntryPage": {
+    "title": "Opening your table",
+    "validating": "Validating QR…",
+    "redirecting": "Taking you to the menu…",
+    "invalid": "This QR code is invalid or no longer active."
   }
 }

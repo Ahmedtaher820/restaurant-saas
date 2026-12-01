@@ -1,7 +1,9 @@
 import { setRequestLocale } from 'next-intl/server';
 
+import { QrEntry } from '@/features/public/qr-entry';
+
 /**
- * QR entry route shell — token validation lands in Phase 3.
+ * Public QR entry — resolves restaurant/table via the opaque token API.
  */
 export default async function QrEntryPage({
   params,
@@ -10,12 +12,9 @@ export default async function QrEntryPage({
 }) {
   const { locale, token } = await params;
   setRequestLocale(locale);
-
   return (
-    <div className="panel stack">
-      <h1>QR entry</h1>
-      <p className="muted">Token captured: {token}</p>
-      <p className="muted">Validation and order-session issuance arrive in Phase 3.</p>
-    </div>
+    <main>
+      <QrEntry token={token} />
+    </main>
   );
 }

@@ -49,6 +49,10 @@ const envSchema = z
     R2_BUCKET: z.string().optional(),
     R2_PUBLIC_BASE_URL: z.string().url().optional(),
     R2_ENDPOINT: z.string().url().optional(),
+    QR_PEPPER: z.string().min(32).default('dev-only-qr-pepper-change-me-32chars!!'),
+    PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
+    QR_DEFAULT_LOCALE: z.enum(['ar', 'en']).default('ar'),
+    QR_TOKEN_TTL_DAYS: z.coerce.number().int().positive().max(3650).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.MEDIA_STORAGE === 'r2') {

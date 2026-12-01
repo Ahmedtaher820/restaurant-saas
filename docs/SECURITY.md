@@ -295,18 +295,26 @@ Server stores only `token_hash = HMAC-SHA256(QR_PEPPER, token)` or `SHA-256(toke
 
 QR record fields: see `qr_tokens` in `DATABASE.md`.
 
-### 6.3 Validation flow
+### 6.3 Validation flow (Phase 6 implemented)
 
 ```text
 Client POST /api/v1/public/qr/validate { token }
-  → hash token
+  → HMAC-SHA256(QR_PEPPER, token)
   → lookup qr_tokens by token_hash
   → reject if missing / REVOKED / ROTATED / EXPIRED / table inactive / restaurant inactive
-  → optional: reject if subscription suspended
+  → verify table.restaurantId === token.restaurantId
   → update last_used_at, use_count
-  → issue order_session cookie
-  → return { restaurantSlug, tableCode, localeDefaults }
+  → return { restaurantId, restaurantSlug, tableId, tableCode, qrTokenId, defaultLocale, currency }
 ```
+
+Order-session cookie issuance is deferred to the next ordering phase; Phase 6 binds context from the opaque token only.
+
+### 6.3.1 Phase 6 implementation notes
+
+- Mint entropy: 32-byte `base64url` opaque token (not DB ids).
+- At-rest: `token_hash` only; raw token + PNG data URL returned once on create/regenerate.
+- Deactivating a table revokes its ACTIVE QR tokens.
+- Public validate is CSRF-exempt + rate-limited; admin table routes use membership `TenantGuard`.
 
 ### 6.4 Security properties
 
