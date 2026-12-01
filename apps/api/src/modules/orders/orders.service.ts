@@ -265,6 +265,60 @@ export class OrdersService {
     return toOrderDto(order);
   }
 
+  /**
+   * Customer self-cancel via opaque tracking token.
+   * Allowed only while the kitchen has not accepted the order yet.
+   */
+  async cancelByTrackingToken(
+    trackingToken: string,
+    note?: string,
+  ): Promise<OrderDto> {
+    const order = await this.prisma.order.findFirst({
+      where: { trackingToken },
+      include: orderInclude,
+    });
+    if (!order) {
+      throw new NotFoundException({
+        code: 'ORDER_NOT_FOUND',
+        message: 'Order not found',
+      });
+    }
+    if (order.status !== OrderStatus.PENDING) {
+      throw new BadRequestException({
+        code: 'ORDER_CANCEL_NOT_ALLOWED',
+        message:
+          'This order can only be cancelled before the restaurant accepts it. Ask staff for changes after acceptance.',
+      });
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.order.update({
+        where: { id: order.id },
+        data: {
+          status: OrderStatus.CANCELLED,
+          cancelReason: note ?? 'Cancelled by customer',
+          canceledAt: new Date(),
+        },
+        include: orderInclude,
+      });
+      await tx.orderStatusEvent.create({
+        data: {
+          orderId: order.id,
+          restaurantId: order.restaurantId,
+          fromStatus: order.status,
+          toStatus: OrderStatus.CANCELLED,
+          actorUserId: null,
+          note: note ?? 'Cancelled by customer',
+        },
+      });
+      return row;
+    });
+
+    const dto = toOrderDto(updated);
+    this.events.emit(toOrderRealtimeEvent(updated, 'order.updated'));
+    return dto;
+  }
+
   async updateStatus(
     restaurantId: string,
     orderId: string,

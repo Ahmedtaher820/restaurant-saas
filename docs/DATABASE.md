@@ -354,7 +354,7 @@ PENDING → ACCEPTED → PREPARING → READY → SERVED
 | SERVED | Staff |
 | CANCELED | Staff (or auto-rules later) |
 
-**Assumption D6:** Customers cannot cancel via API at MVP (request staff). Confirm if needed.
+**Assumption D6:** Customers may cancel via tracking token **only while `PENDING`**. After acceptance, staff cancel/reject on the admin board; guests ask staff for changes.
 
 ---
 

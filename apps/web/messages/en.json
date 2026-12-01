@@ -127,6 +127,12 @@
     "notes": "Notes",
     "watching": "Status updates automatically as the kitchen progresses.",
     "final": "This order is finished.",
+    "editHint": "Need a change? Cancel this pending order, then scan the table QR and place a new one.",
+    "afterAcceptHint": "The restaurant already accepted this order. Ask staff if you need a change or cancellation.",
+    "cancel": "Cancel order",
+    "cancelling": "Cancelling…",
+    "cancelConfirm": "Cancel this order?",
+    "cancelFailed": "Could not cancel the order",
     "status": {
       "PENDING": "Pending restaurant confirmation",
       "ACCEPTED": "Accepted",
@@ -211,6 +217,8 @@
     "title": "Super Admin",
     "booting": "Opening platform console…",
     "navLabel": "Platform",
+    "hideNav": "Hide menu",
+    "showNav": "Show menu",
     "nav": {
       "restaurants": "Restaurants",
       "admins": "Administrators",

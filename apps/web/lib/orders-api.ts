@@ -41,6 +41,22 @@ export async function trackOrder(trackingToken: string): Promise<OrderDto> {
 }
 
 /**
+ * Cancels a PENDING customer order via its tracking token.
+ */
+export async function cancelTrackedOrder(trackingToken: string): Promise<OrderDto> {
+  await ensureCsrf();
+  return orderDtoSchema.parse(
+    await apiRequest<unknown>(
+      `/public/orders/track/${encodeURIComponent(trackingToken)}/cancel`,
+      {
+        method: 'POST',
+        csrf: true,
+      },
+    ),
+  );
+}
+
+/**
  * Lists restaurant orders for the admin board.
  */
 export async function fetchAdminOrders(status?: string): Promise<OrderDto[]> {

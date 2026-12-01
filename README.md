@@ -115,6 +115,10 @@ pnpm test
 pnpm build
 ```
 
+## Local cafe demo
+
+Step-by-step Arabic/English runbook for cloning, seeding, LAN demo, and customer cancel rules: [`docs/DEMO_LOCAL.md`](docs/DEMO_LOCAL.md).
+
 ## Notes
 
 - Arabic (`ar`, RTL) is the default locale; English (`en`, LTR) is also wired.

@@ -1,28 +1,36 @@
 'use client';
 
-import { ORDER_STATUS_TRANSITIONS, minorToAed, type OrderStatus } from '@restaurant-saas/shared';
-import { useQuery } from '@tanstack/react-query';
+import {
+  ORDER_STATUS_TRANSITIONS,
+  OrderStatus,
+  minorToAed,
+  type OrderStatus as OrderStatusType,
+} from '@restaurant-saas/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
-import { trackOrder } from '@/lib/orders-api';
+import { cancelTrackedOrder, trackOrder } from '@/lib/orders-api';
 import { queryKeys } from '@/lib/query-keys';
 
 interface OrderTrackingProps {
   trackingToken: string;
 }
 
-const TERMINAL: OrderStatus[] = ['COMPLETED', 'CANCELLED', 'REJECTED'];
+const TERMINAL: OrderStatusType[] = ['COMPLETED', 'CANCELLED', 'REJECTED'];
 
 /**
  * Customer order confirmation + live status (poll fallback when idle).
+ * While PENDING, the guest may cancel and place a new order from the table QR.
  */
 export function OrderTracking({ trackingToken }: OrderTrackingProps) {
   const t = useTranslations('OrderTracking');
   const locale = useLocale() as 'ar' | 'en';
+  const queryClient = useQueryClient();
   const [pollMs, setPollMs] = useState(4000);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const orderQuery = useQuery({
     queryKey: queryKeys.trackOrder(trackingToken),
@@ -33,6 +41,17 @@ export function OrderTracking({ trackingToken }: OrderTrackingProps) {
         return false;
       }
       return pollMs;
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelTrackedOrder(trackingToken),
+    onSuccess: (order) => {
+      setActionError(null);
+      queryClient.setQueryData(queryKeys.trackOrder(trackingToken), order);
+    },
+    onError: (err) => {
+      setActionError(err instanceof Error ? err.message : t('cancelFailed'));
     },
   });
 
@@ -57,14 +76,13 @@ export function OrderTracking({ trackingToken }: OrderTrackingProps) {
 
   const order = orderQuery.data;
   const nextHints = ORDER_STATUS_TRANSITIONS[order.status] ?? [];
+  const canCancel = order.status === OrderStatus.PENDING;
 
   return (
     <main className="order-track">
       <header className="order-track-hero">
         <p className="eyebrow">{t('confirmed')}</p>
-        <h1>
-          {t('orderNumber', { code: order.publicCode })}
-        </h1>
+        <h1>{t('orderNumber', { code: order.publicCode })}</h1>
         <p>{t('tableLabel', { code: order.tableCode })}</p>
         <p className={`order-status-pill status-${order.status.toLowerCase()}`}>
           {t(`status.${order.status}`)}
@@ -98,6 +116,34 @@ export function OrderTracking({ trackingToken }: OrderTrackingProps) {
         ) : (
           <p className="muted">{t('final')}</p>
         )}
+
+        {canCancel ? (
+          <div className="order-track-actions stack">
+            <p className="muted">{t('editHint')}</p>
+            <button
+              type="button"
+              className="button-danger"
+              disabled={cancelMutation.isPending}
+              onClick={() => {
+                if (window.confirm(t('cancelConfirm'))) {
+                  cancelMutation.mutate();
+                }
+              }}
+            >
+              {cancelMutation.isPending ? t('cancelling') : t('cancel')}
+            </button>
+          </div>
+        ) : order.status !== OrderStatus.CANCELLED &&
+          order.status !== OrderStatus.REJECTED &&
+          order.status !== OrderStatus.COMPLETED ? (
+          <p className="muted">{t('afterAcceptHint')}</p>
+        ) : null}
+
+        {actionError ? (
+          <p role="alert" className="form-error">
+            {actionError}
+          </p>
+        ) : null}
       </section>
     </main>
   );

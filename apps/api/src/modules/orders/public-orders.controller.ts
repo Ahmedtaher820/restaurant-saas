@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { OrderDto } from '@restaurant-saas/shared';
@@ -35,5 +35,16 @@ export class PublicOrdersController {
   @ApiOperation({ summary: 'Track an order by opaque tracking token' })
   track(@Param('trackingToken') trackingToken: string): Promise<OrderDto> {
     return this.orders.getByTrackingToken(trackingToken);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('track/:trackingToken/cancel')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Cancel a PENDING order via tracking token (customer self-service)',
+  })
+  cancel(@Param('trackingToken') trackingToken: string): Promise<OrderDto> {
+    return this.orders.cancelByTrackingToken(trackingToken);
   }
 }

@@ -14,6 +14,8 @@ Customers place carts as orders after QR validation. Restaurant staff manage ord
    - Creates `orders` + `order_items` in one transaction with name/price snapshots
    - Stores idempotency response for safe retries
 4. Customer opens `/orders/{trackingToken}` and polls status until a terminal state.
+5. While status is still `PENDING`, the customer may `POST /public/orders/track/:token/cancel`, then scan the table QR again and place a corrected order.
+6. After `ACCEPTED` (or later), customers cannot edit or cancel via the app — staff handle changes on the admin board.
 
 ## Admin flow
 
@@ -60,6 +62,7 @@ Instead:
 |--------|------|------|
 | POST | `/public/orders` | `order_session` + CSRF |
 | GET | `/public/orders/track/:trackingToken` | Public opaque token |
+| POST | `/public/orders/track/:trackingToken/cancel` | Public opaque token + CSRF (PENDING only) |
 | GET | `/admin/orders` | Staff membership |
 | PATCH | `/admin/orders/:id/status` | Staff membership + CSRF |
 | WS | `/orders` → `orders.subscribe` | Access JWT + membership |

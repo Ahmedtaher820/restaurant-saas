@@ -1,5 +1,5 @@
 import { getTextDirection, type Locale } from '@restaurant-saas/shared';
-import { Fraunces, IBM_Plex_Sans_Arabic, Source_Sans_3 } from 'next/font/google';
+import { Literata, Noto_Sans_Arabic, Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -8,22 +8,22 @@ import type { ReactNode } from 'react';
 import { AppProviders } from '@/components/providers/app-providers';
 import { routing } from '@/i18n/routing';
 
-const display = Fraunces({
+const display = Literata({
   subsets: ['latin'],
   variable: '--font-display-face',
   weight: ['500', '600', '700'],
 });
 
-const sansArabic = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
+const sansArabic = Noto_Sans_Arabic({
+  subsets: ['arabic'],
   variable: '--font-sans-arabic',
   weight: ['400', '500', '600', '700'],
 });
 
-const sansLatin = Source_Sans_3({
+const sansLatin = Manrope({
   subsets: ['latin'],
   variable: '--font-sans-latin',
-  weight: ['400', '600'],
+  weight: ['400', '500', '600', '700'],
 });
 
 export function generateStaticParams() {

@@ -266,14 +266,40 @@ describe('Orders & realtime e2e', () => {
     expect(tracked.body.id).toBe(placed.body.id);
     expect(tracked.body.status).toBe('PENDING');
 
+    const cancelledByGuest = await request(server)
+      .post(`/api/v1/public/orders/track/${placed.body.trackingToken}/cancel`)
+      .set('Cookie', guestCookies)
+      .set(CSRF_HEADER, csrf.csrfToken)
+      .expect(200);
+    expect(cancelledByGuest.body.status).toBe('CANCELLED');
+
+    await request(server)
+      .post(`/api/v1/public/orders/track/${placed.body.trackingToken}/cancel`)
+      .set('Cookie', guestCookies)
+      .set(CSRF_HEADER, csrf.csrfToken)
+      .expect(400);
+
+    const secondKey = randomUUID();
+    const second = await request(server)
+      .post('/api/v1/public/orders')
+      .set('Cookie', guestCookies)
+      .set(CSRF_HEADER, csrf.csrfToken)
+      .send({
+        restaurantSlug: slug,
+        lines: [{ productId, quantity: 1 }],
+        idempotencyKey: secondKey,
+      })
+      .expect(201);
+    expect(second.body.status).toBe('PENDING');
+
     const adminList = await request(server)
       .get('/api/v1/admin/orders')
       .set('Cookie', ownerCookies)
       .expect(200);
-    expect(adminList.body.some((row: { id: string }) => row.id === placed.body.id)).toBe(true);
+    expect(adminList.body.some((row: { id: string }) => row.id === second.body.id)).toBe(true);
 
     const accepted = await request(server)
-      .patch(`/api/v1/admin/orders/${placed.body.id}/status`)
+      .patch(`/api/v1/admin/orders/${second.body.id}/status`)
       .set('Cookie', ownerCookies)
       .set(CSRF_HEADER, ownerCsrf)
       .send({ status: 'ACCEPTED' })
@@ -281,13 +307,19 @@ describe('Orders & realtime e2e', () => {
     expect(accepted.body.status).toBe('ACCEPTED');
 
     const trackedAfter = await request(server)
-      .get(`/api/v1/public/orders/track/${placed.body.trackingToken}`)
+      .get(`/api/v1/public/orders/track/${second.body.trackingToken}`)
       .expect(200);
     expect(trackedAfter.body.status).toBe('ACCEPTED');
 
+    await request(server)
+      .post(`/api/v1/public/orders/track/${second.body.trackingToken}/cancel`)
+      .set('Cookie', guestCookies)
+      .set(CSRF_HEADER, csrf.csrfToken)
+      .expect(400);
+
     // Cross-tenant status update denied.
     await request(server)
-      .patch(`/api/v1/admin/orders/${placed.body.id}/status`)
+      .patch(`/api/v1/admin/orders/${second.body.id}/status`)
       .set('Cookie', otherCookies)
       .set(CSRF_HEADER, (await refreshCsrf(otherCookies)).csrfToken)
       .send({ status: 'PREPARING' })
