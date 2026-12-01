@@ -1,6 +1,6 @@
 # Implementation Plan — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phases 0–4 implemented (architecture → foundation → auth → multi-tenant RBAC → admin dashboard).  
+> **Status:** Phases 0–5 implemented (… → admin dashboard → dynamic menu).  
 > **Last updated:** 2026-12-01
 
 ---
@@ -249,15 +249,29 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 5 — Catalog, tables, QR, media
+### Phase 5 — Dynamic menu management
 
 **Deliverables**
 
-- Categories & products CRUD (i18n JSON fields).
+- [x] Normalized `categories` / `products` models + RLS migration.
+- [x] Category CRUD, ordering, activate/deactivate.
+- [x] Product CRUD with AR/EN names & descriptions, AED pricing (fils), availability.
+- [x] Product image upload (local + Cloudflare R2 presign when configured).
+- [x] Tenant ownership checks on every menu mutation/read.
+- [x] Admin menu UI via TanStack Query (no hardcoded catalog).
+- [x] Postman examples + automated menu e2e tests.
+
+**Exit criteria:** Menu e2e green; cross-tenant product access denied; AED priceMinor correct.
+
+---
+
+### Phase 5b — Tables, QR, public menu (next)
+
+**Deliverables**
+
 - Dining tables CRUD.
 - QR mint / rotate / revoke / validate + public redirect route.
 - Order session cookie issuance.
-- R2 production wiring (local media already available as Phase 4 stand-in).
 - Public menu read API + public menu UI (read-only).
 
 **Exit criteria:** QR validate security tests; public menu renders for active restaurant; cross-tenant catalog tests pass.

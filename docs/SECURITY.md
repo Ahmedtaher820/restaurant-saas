@@ -361,6 +361,8 @@ Client POST /api/v1/public/qr/validate { token }
 - Object keys are unique; confirm rejects cross-tenant key reuse.
 - `media_assets` has FORCE RLS policies keyed by `app.restaurant_id` / `app.is_platform` (Prisma bypass role unchanged).
 - Production should set `MEDIA_STORAGE=r2` and wire Cloudflare R2 credentials; API contract stays identical.
+- Phase 5 enables Cloudflare R2 presigned PUTs via `@aws-sdk/client-s3` when `MEDIA_STORAGE=r2`.
+- Product images require `purpose=PRODUCT` media owned by the same restaurant before attach.
 
 ---
 

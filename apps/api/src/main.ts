@@ -42,6 +42,7 @@ async function bootstrap(): Promise<void> {
       .addTag('platform-restaurants')
       .addTag('admin-restaurants')
       .addTag('admin-media')
+      .addTag('admin-menu')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

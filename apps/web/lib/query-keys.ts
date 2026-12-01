@@ -6,4 +6,7 @@ export const queryKeys = {
   me: ['auth', 'me'] as const,
   restaurantProfile: ['admin', 'restaurant'] as const,
   dashboardOverview: ['admin', 'dashboard', 'overview'] as const,
+  categories: ['admin', 'categories'] as const,
+  products: (categoryId?: string | null) =>
+    ['admin', 'products', categoryId ?? 'all'] as const,
 };

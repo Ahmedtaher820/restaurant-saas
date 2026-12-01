@@ -3,6 +3,8 @@ import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, normalize, sep } from 'node:path';
 
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   BadRequestException,
   Injectable,
@@ -36,11 +38,10 @@ export class MediaStorageService {
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     if (this.env.MEDIA_STORAGE === 'r2') {
-      // R2 wiring is intentionally env-gated; local mode remains the default for CI.
-      throw new BadRequestException({
-        code: 'R2_NOT_WIRED',
-        message:
-          'R2 storage selected but the S3 presigner is not configured in this environment. Use MEDIA_STORAGE=local.',
+      return this.createR2Presign({
+        objectKey,
+        mimeType: input.mimeType,
+        expiresAt,
       });
     }
 
@@ -131,8 +132,53 @@ export class MediaStorageService {
    * Builds the public URL for an object key under the configured media base.
    */
   publicUrlForKey(objectKey: string): string {
+    if (this.env.MEDIA_STORAGE === 'r2' && this.env.R2_PUBLIC_BASE_URL) {
+      return `${this.env.R2_PUBLIC_BASE_URL.replace(/\/$/, '')}/${objectKey
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/')}`;
+    }
     const base = this.env.MEDIA_PUBLIC_BASE_URL.replace(/\/$/, '');
     return `${base}/public/media/${objectKey.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  private async createR2Presign(input: {
+    objectKey: string;
+    mimeType: string;
+    expiresAt: Date;
+  }): Promise<MediaPresignResponse> {
+    const endpoint =
+      this.env.R2_ENDPOINT ??
+      `https://${this.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+
+    const client = new S3Client({
+      region: 'auto',
+      endpoint,
+      credentials: {
+        accessKeyId: this.env.R2_ACCESS_KEY_ID!,
+        secretAccessKey: this.env.R2_SECRET_ACCESS_KEY!,
+      },
+    });
+
+    const command = new PutObjectCommand({
+      Bucket: this.env.R2_BUCKET!,
+      Key: input.objectKey,
+      ContentType: input.mimeType,
+    });
+
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
+
+    return {
+      strategy: 'r2',
+      uploadUrl,
+      method: 'PUT',
+      objectKey: input.objectKey,
+      publicUrl: this.publicUrlForKey(input.objectKey),
+      headers: {
+        'Content-Type': input.mimeType,
+      },
+      expiresAt: input.expiresAt.toISOString(),
+    };
   }
 
   private buildObjectKey(

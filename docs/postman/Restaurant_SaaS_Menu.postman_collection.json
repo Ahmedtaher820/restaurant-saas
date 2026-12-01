@@ -1,0 +1,229 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Menu (Phase 5)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Category/product CRUD with AED pricing and product image upload. Requires restaurant owner cookies from the Auth collection (or login first). baseUrl=http://localhost:3001/api/v1"
+  },
+  "variable": [
+    { "key": "csrfToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "objectKey", "value": "" },
+    { "key": "mediaAssetId", "value": "" },
+    { "key": "uploadUrl", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('csrfToken', json.csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Login as restaurant owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{ownerPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('csrfToken', json.csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Create category",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nameI18n\": { \"ar\": \"مشروبات\", \"en\": \"Drinks\" },\n  \"descriptionI18n\": { \"ar\": \"مشروبات باردة وساخنة\", \"en\": \"Hot and cold drinks\" }\n}"
+        },
+        "url": "{{baseUrl}}/admin/categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('categoryId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. List categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/categories"
+      }
+    },
+    {
+      "name": "4. Reorder categories",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderedIds\": [\"{{categoryId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/admin/categories/reorder"
+      }
+    },
+    {
+      "name": "5. Create product (AED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"nameI18n\": { \"ar\": \"قهوة\", \"en\": \"Coffee\" },\n  \"descriptionI18n\": { \"ar\": \"طازجة\", \"en\": \"Fresh brew\" },\n  \"priceAed\": 18.5,\n  \"isAvailable\": true\n}"
+        },
+        "url": "{{baseUrl}}/admin/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('productId', json.id);",
+              "pm.test('AED pricing', function () {",
+              "  pm.expect(json.currency).to.eql('AED');",
+              "  pm.expect(json.priceMinor).to.eql(1850);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Presign product image",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"purpose\": \"PRODUCT\",\n  \"mimeType\": \"image/png\",\n  \"byteSize\": 1024,\n  \"fileName\": \"coffee.png\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/media/presign"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('objectKey', json.objectKey);",
+              "pm.collectionVariables.set('uploadUrl', json.uploadUrl);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Confirm media (after PUT upload)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objectKey\": \"{{objectKey}}\",\n  \"purpose\": \"PRODUCT\",\n  \"mimeType\": \"image/png\",\n  \"byteSize\": 1024\n}"
+        },
+        "url": "{{baseUrl}}/admin/media/confirm"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('mediaAssetId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Attach product image",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mediaAssetId\": \"{{mediaAssetId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/products/{{productId}}/image"
+      }
+    },
+    {
+      "name": "9. Deactivate product",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isAvailable\": false\n}"
+        },
+        "url": "{{baseUrl}}/admin/products/{{productId}}"
+      }
+    },
+    {
+      "name": "10. List products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/products?categoryId={{categoryId}}"
+      }
+    }
+  ]
+}

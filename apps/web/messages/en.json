@@ -41,7 +41,8 @@
       "overview": "Overview",
       "profile": "Restaurant profile",
       "branding": "Branding & media",
-      "locales": "Languages"
+      "locales": "Languages",
+      "menu": "Menu"
     }
   },
   "DashboardPage": {
@@ -117,5 +118,43 @@
   "PlatformShell": {
     "title": "Super Admin",
     "placeholder": "Protected platform shell. Restaurant management arrives in later phases."
+  },
+  "MenuPage": {
+    "title": "Menu",
+    "description": "Manage categories and products dynamically. Prices are in AED.",
+    "categories": "Categories",
+    "products": "Products",
+    "noCategories": "No categories yet",
+    "noCategoriesBody": "Create your first category to start building the menu.",
+    "noProducts": "No products in this category",
+    "noProductsBody": "Add products with Arabic/English names and AED prices.",
+    "pickCategory": "Select a category",
+    "pickCategoryBody": "Choose or create a category to manage its products.",
+    "addCategory": "Add category",
+    "addProduct": "Add product",
+    "createCategory": "Create category",
+    "createProduct": "Create product",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "descriptionAr": "Description (Arabic)",
+    "descriptionEn": "Description (English)",
+    "priceAed": "Price (AED)",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "inactive": "inactive",
+    "unavailable": "Unavailable",
+    "uploadImage": "Upload image",
+    "uploading": "Uploading…",
+    "readOnly": "Staff can view the menu but cannot change it.",
+    "categoryCreated": "Category created",
+    "categoryUpdated": "Category updated",
+    "categoryDeleted": "Category deleted",
+    "productCreated": "Product created",
+    "productUpdated": "Product updated",
+    "productDeleted": "Product deleted",
+    "imageAttached": "Product image attached",
+    "error": "Request failed"
   }
 }

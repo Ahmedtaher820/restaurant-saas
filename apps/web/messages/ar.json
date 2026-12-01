@@ -41,7 +41,8 @@
       "overview": "نظرة عامة",
       "profile": "ملف المطعم",
       "branding": "الهوية والوسائط",
-      "locales": "اللغات"
+      "locales": "اللغات",
+      "menu": "القائمة"
     }
   },
   "DashboardPage": {
@@ -117,5 +118,43 @@
   "PlatformShell": {
     "title": "إدارة المنصة",
     "placeholder": "لوحة منصة محمية. إدارة المطاعم في مراحل لاحقة."
+  },
+  "MenuPage": {
+    "title": "القائمة",
+    "description": "إدارة التصنيفات والمنتجات ديناميكياً. الأسعار بالدرهم الإماراتي.",
+    "categories": "التصنيفات",
+    "products": "المنتجات",
+    "noCategories": "لا توجد تصنيفات بعد",
+    "noCategoriesBody": "أنشئ أول تصنيف لبدء بناء القائمة.",
+    "noProducts": "لا منتجات في هذا التصنيف",
+    "noProductsBody": "أضف منتجات بأسماء عربية/إنجليزية وأسعار بالدرهم.",
+    "pickCategory": "اختر تصنيفاً",
+    "pickCategoryBody": "اختر أو أنشئ تصنيفاً لإدارة منتجاته.",
+    "addCategory": "إضافة تصنيف",
+    "addProduct": "إضافة منتج",
+    "createCategory": "إنشاء تصنيف",
+    "createProduct": "إنشاء منتج",
+    "nameAr": "الاسم (عربي)",
+    "nameEn": "الاسم (إنجليزي)",
+    "descriptionAr": "الوصف (عربي)",
+    "descriptionEn": "الوصف (إنجليزي)",
+    "priceAed": "السعر (درهم)",
+    "saving": "جاري الحفظ…",
+    "delete": "حذف",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف",
+    "inactive": "غير نشط",
+    "unavailable": "غير متاح",
+    "uploadImage": "رفع صورة",
+    "uploading": "جاري الرفع…",
+    "readOnly": "يمكن للموظفين العرض دون التعديل.",
+    "categoryCreated": "تم إنشاء التصنيف",
+    "categoryUpdated": "تم تحديث التصنيف",
+    "categoryDeleted": "تم حذف التصنيف",
+    "productCreated": "تم إنشاء المنتج",
+    "productUpdated": "تم تحديث المنتج",
+    "productDeleted": "تم حذف المنتج",
+    "imageAttached": "تم ربط صورة المنتج",
+    "error": "فشل الطلب"
   }
 }
