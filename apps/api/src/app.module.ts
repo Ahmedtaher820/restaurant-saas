@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MediaModule } from './modules/media/media.module';
 import { MenuImportModule } from './modules/menu-import/menu-import.module';
 import { MenuModule } from './modules/menu/menu.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { RestaurantsModule } from './modules/restaurants/restaurants.module';
 import { TablesModule } from './modules/tables/tables.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
@@ -44,6 +45,7 @@ import { PrismaModule } from './prisma/prisma.module';
     MediaModule,
     MenuModule,
     MenuImportModule,
+    OrdersModule,
     TablesModule,
     HealthModule,
   ],

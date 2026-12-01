@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
         source: '/backend/:path*',
         destination: `${apiInternalUrl}/api/v1/:path*`,
       },
+      // Same-origin Socket.IO proxy so httpOnly auth cookies reach the Nest gateway.
+      {
+        source: '/socket.io',
+        destination: `${apiInternalUrl}/socket.io`,
+      },
+      {
+        source: '/socket.io/:path*',
+        destination: `${apiInternalUrl}/socket.io/:path*`,
+      },
     ];
   },
 };

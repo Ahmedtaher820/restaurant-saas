@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Orders (Phase 8)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Customer place-order + admin status transitions. baseUrl=http://localhost:3001/api/v1. Requires order_session cookie from QR validate and CSRF for mutating calls."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "restaurantSlug", "value": "demo" },
+    { "key": "qrToken", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "idempotencyKey", "value": "" },
+    { "key": "trackingToken", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "csrfToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Bootstrap CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.csrfToken) pm.collectionVariables.set('csrfToken', json.csrfToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Validate QR (sets order_session)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{qrToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/public/qr/validate"
+      }
+    },
+    {
+      "name": "3. Place order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"restaurantSlug\": \"{{restaurantSlug}}\",\n  \"lines\": [{ \"productId\": \"{{productId}}\", \"quantity\": 1 }],\n  \"idempotencyKey\": \"{{idempotencyKey}}\"\n}"
+        },
+        "url": "{{baseUrl}}/public/orders"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if (!pm.collectionVariables.get('idempotencyKey')) {",
+              "  pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.trackingToken) pm.collectionVariables.set('trackingToken', json.trackingToken);",
+              "if (json.id) pm.collectionVariables.set('orderId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Track order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/public/orders/track/{{trackingToken}}"
+      }
+    },
+    {
+      "name": "5. Admin list orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/orders"
+      }
+    },
+    {
+      "name": "6. Admin accept order",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/orders/{{orderId}}/status"
+      }
+    }
+  ]
+}

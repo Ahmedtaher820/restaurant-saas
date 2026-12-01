@@ -39,12 +39,68 @@
     "showNav": "إظهار القائمة",
     "nav": {
       "overview": "نظرة عامة",
+      "orders": "الطلبات",
       "profile": "ملف المطعم",
       "branding": "الهوية والوسائط",
       "locales": "اللغات",
       "menu": "القائمة",
       "tables": "الطاولات وQR",
       "menuImport": "استيراد القائمة"
+    }
+  },
+  "OrdersPage": {
+    "title": "الطلبات المباشرة",
+    "description": "اقبل الطلبات وحدث حالتها مباشرة من المطبخ.",
+    "loading": "جاري تحميل الطلبات…",
+    "filter": "تصفية حسب الحالة",
+    "filterAll": "كل الحالات",
+    "emptyTitle": "لا توجد طلبات بعد",
+    "emptyBody": "ستظهر طلبات العملاء هنا فوراً.",
+    "tableLabel": "طاولة {code}",
+    "total": "الإجمالي",
+    "notes": "ملاحظات",
+    "realtime": {
+      "connecting": "جاري الاتصال…",
+      "connected": "مباشر",
+      "disconnected": "تحديث دوري",
+      "forbidden": "البث مرفوض"
+    },
+    "status": {
+      "PENDING": "قيد الانتظار",
+      "ACCEPTED": "مقبول",
+      "REJECTED": "مرفوض",
+      "PREPARING": "قيد التحضير",
+      "READY": "جاهز",
+      "COMPLETED": "مكتمل",
+      "CANCELLED": "ملغى"
+    },
+    "actions": {
+      "ACCEPTED": "قبول",
+      "REJECTED": "رفض",
+      "PREPARING": "بدء التحضير",
+      "READY": "جاهز",
+      "COMPLETED": "إكمال",
+      "CANCELLED": "إلغاء"
+    }
+  },
+  "OrderTracking": {
+    "loading": "جاري تحميل طلبك…",
+    "confirmed": "تم تأكيد الطلب",
+    "orderNumber": "طلب رقم {code}",
+    "tableLabel": "طاولة {code}",
+    "items": "الأصناف",
+    "total": "الإجمالي",
+    "notes": "ملاحظات",
+    "watching": "يتم تحديث الحالة تلقائياً مع تقدم المطبخ.",
+    "final": "انتهى هذا الطلب.",
+    "status": {
+      "PENDING": "بانتظار تأكيد المطعم",
+      "ACCEPTED": "مقبول",
+      "REJECTED": "مرفوض",
+      "PREPARING": "قيد التحضير",
+      "READY": "جاهز",
+      "COMPLETED": "مكتمل",
+      "CANCELLED": "ملغى"
     }
   },
   "DashboardPage": {
@@ -212,7 +268,13 @@
     "tableLabel": "طاولة {code}",
     "browseOnly": "تصفح بدون QR طاولة موثّق.",
     "total": "الإجمالي",
-    "noCheckoutYet": "إرسال الطلب في المرحلة التالية — الأسعار من الخادم.",
+    "serverPriced": "الإجمالي المعروض من أسعار القائمة الحية. الحساب النهائي يتم على الخادم.",
+    "needTable": "امسح QR الطاولة قبل إرسال الطلب.",
+    "customerName": "الاسم (اختياري)",
+    "notes": "ملاحظات (اختياري)",
+    "placeOrder": "إرسال الطلب",
+    "placing": "جاري إرسال الطلب…",
+    "placeFailed": "تعذر إرسال الطلب.",
     "clearCart": "تفريغ السلة",
     "remove": "إزالة",
     "addToCart": "أضف إلى السلة",

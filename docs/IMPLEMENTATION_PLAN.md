@@ -291,9 +291,9 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 - [x] Product details sheet + Zustand cart (productId + qty only; prices from catalog).
 - [x] Arabic RTL / English LTR, mobile-first.
 - [x] Automated public-menu e2e + cart pricing unit tests + Postman examples.
-- [ ] Order session cookie + final order submission (next phase).
+- [x] Order session cookie + final order submission (Phase 8).
 
-**Exit criteria:** Public menu renders for active restaurant; cart totals derived from server prices; no checkout yet.
+**Exit criteria:** Public menu renders for active restaurant; cart totals derived from server prices; checkout delivered in Phase 8.
 
 ---
 
@@ -318,11 +318,11 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 **Deliverables**
 
-- Cart (Zustand) + checkout → create order + items + idempotency.
-- Order status state machine + admin transitions.
-- Offers (basic percent/fixed) if approved for MVP; else stub feature flag off.
-- Admin orders board UI.
-- Customer order status page (polling first acceptable).
+- [x] Cart (Zustand) + checkout → create order + items + idempotency (delivered as user Phase 8).
+- [x] Order status state machine + admin transitions.
+- [ ] Offers (basic percent/fixed) if approved for MVP; else stub feature flag off.
+- [x] Admin orders board UI.
+- [x] Customer order status page (polling + live status sync).
 
 **Exit criteria:** E2E QR → order → staff accept; totals correct; isolation tests for orders.
 
@@ -332,13 +332,20 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 **Deliverables**
 
-- Realtime outbox (or approved alternative) + token mint endpoint.
-- Admin live updates via Supabase Realtime.
-- Rate limiting, security headers, CSP baseline.
-- Playwright E2E suite in CI (smoke).
-- Performance pass: indexes verified, menu caching strategy.
+- [x] Secure backend-managed Socket.IO rooms (`restaurant:{id}:orders`) — chosen over Supabase Realtime until claim auth is guaranteed.
+- [x] Admin live updates + notification beep + polling reconnect/fallback.
+- [x] Cross-tenant subscribe denial tests.
+- Rate limiting, security headers, CSP baseline (partially present).
+- Playwright E2E suite in CI (smoke) — deferred.
+- Performance pass: indexes verified, menu caching strategy — deferred.
 
 **Exit criteria:** Staff receive events only for their restaurant; load smoke on order create; security checklist signed off.
+
+---
+
+### User Phase 8 — Customer ordering & realtime (this delivery)
+
+See `docs/ORDERING.md`. Maps to plan Phase 6 + realtime slice of Phase 7.
 
 ---
 

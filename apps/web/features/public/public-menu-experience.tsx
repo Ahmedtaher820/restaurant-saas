@@ -242,6 +242,7 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
       <CartSummary
         open={cartOpen}
         locale={locale}
+        restaurantSlug={menu.slug}
         lines={pricedLines}
         tableCode={tableMatchesRestaurant}
         onClose={() => setCartOpen(false)}

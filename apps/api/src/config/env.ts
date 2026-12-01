@@ -68,6 +68,15 @@ const envSchema = z
     MENU_IMPORT_MAX_CONCURRENT_JOBS: z.coerce.number().int().positive().default(2),
     MENU_IMPORT_WORKER_POLL_MS: z.coerce.number().int().positive().default(2000),
     MENU_IMPORT_IMAGE_CONFIDENCE_MIN: z.coerce.number().min(0).max(1).default(0.72),
+    ORDER_SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 4),
+    /** When true, Nest Socket.IO gateway is enabled (preferred secure realtime). */
+    ORDERS_REALTIME_ENABLED: booleanFromEnv.default(true),
+    /**
+     * Optional Supabase Realtime. Left unset intentionally — without guaranteed
+     * claim-scoped auth we use the Nest WebSocket gateway instead.
+     */
+    SUPABASE_URL: z.string().url().optional(),
+    SUPABASE_JWT_SECRET: z.string().min(16).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.MENU_IMPORT_PROVIDER === 'openai' && !env.OPENAI_API_KEY) {

@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 
@@ -18,6 +19,7 @@ async function bootstrap(): Promise<void> {
     bufferLogs: true,
   });
 
+  app.useWebSocketAdapter(new IoAdapter(app));
   app.use(helmet({
     contentSecurityPolicy: env.NODE_ENV === 'production',
     crossOriginResourcePolicy: { policy: 'same-site' },
@@ -27,7 +29,7 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: env.CORS_ORIGINS,
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'Idempotency-Key'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
 
@@ -45,8 +47,10 @@ async function bootstrap(): Promise<void> {
       .addTag('admin-menu')
       .addTag('admin-menu-import')
       .addTag('admin-tables')
+      .addTag('admin-orders')
       .addTag('public-qr')
       .addTag('public-menu')
+      .addTag('public-orders')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

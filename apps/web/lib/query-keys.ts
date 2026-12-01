@@ -13,4 +13,7 @@ export const queryKeys = {
   menuImports: ['admin', 'menu-imports'] as const,
   menuImport: (importId: string) => ['admin', 'menu-imports', importId] as const,
   publicMenu: (slug: string) => ['public', 'menu', slug] as const,
+  adminOrders: (status?: string | null) =>
+    ['admin', 'orders', status ?? 'all'] as const,
+  trackOrder: (trackingToken: string) => ['public', 'orders', trackingToken] as const,
 };

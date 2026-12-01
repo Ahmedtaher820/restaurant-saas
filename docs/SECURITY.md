@@ -226,7 +226,7 @@ Decorators:
 
 ---
 
-## 5. Supabase Realtime security
+## 5. Order realtime security (Phase 8)
 
 ### 5.1 Goals
 
@@ -235,41 +235,44 @@ Decorators:
 - No service-role key in the browser.
 - Minimal data in push payloads.
 
-### 5.2 Recommended pattern
+### 5.2 Implemented pattern (Nest Socket.IO)
 
-1. NestJS writes order change + **outbox** row in one transaction (`DATABASE.md` §8).
-2. Admin client requests `POST /api/v1/admin/realtime/token` after login.
-3. Nest mints a **short-lived** Supabase JWT (or Realtime auth token) embedding claim `restaurant_id`.
-4. Client subscribes to channel `restaurant:{restaurantId}:orders` (or postgres_changes filtered by RLS).
-5. Payload: `{ eventType, orderId, status, publicCode, tableCode }` — **no** customer phone if avoidable; client refetches details via API.
+Secure Supabase Realtime claim authorization could not be guaranteed for this delivery, so the API uses a **backend-managed WebSocket**:
 
-### 5.3 RLS sketch (conceptual)
+1. Nest emits thin events after order create/status updates (`order.created` / `order.updated`).
+2. Admin browser connects to namespace `/orders` via same-origin `/socket.io` proxy (httpOnly access cookie).
+3. Client sends `orders.subscribe` with `restaurantId`.
+4. Gateway verifies access JWT session + `restaurant_members` (or platform role).
+5. Cross-tenant attempts are rejected with `{ ok: false, error: 'FORBIDDEN' }` and logged.
+6. Payload is intentionally thin; clients refetch order details over HTTP.
+7. UI falls back to polling when the socket disconnects.
 
-```sql
--- Example: outbox readable only when claim matches
-CREATE POLICY realtime_outbox_select ON realtime_outbox
-  FOR SELECT
-  USING (restaurant_id::text = auth.jwt() ->> 'restaurant_id');
-```
+See `docs/ORDERING.md`.
 
-**Assumption S3:** Realtime uses Supabase JWT signed with the project JWT secret; NestJS is allowed to mint tokens with `role = authenticated` and custom claims. Confirm with Supabase project settings during Phase 1.
+### 5.3 Future Supabase option (not active)
+
+If claim-scoped Realtime auth is later proven:
+
+1. Nest writes order change + outbox in one transaction.
+2. Mint a short-lived Supabase JWT with `restaurant_id` claim.
+3. Subscribe only to `restaurant:{restaurantId}:orders` with matching RLS.
 
 ### 5.4 Subscription authorization checklist
 
 | Check | Enforced by |
 |-------|-------------|
-| User is authenticated staff | Nest token mint endpoint |
-| User membership matches `restaurant_id` claim | Nest |
-| Restaurant subscription allows realtime feature | Nest FeatureFlagGuard |
-| Channel name matches claim | Client convention + server-issued channel name only |
-| RLS on underlying table | Postgres |
-| Token TTL short (e.g. 1 hour) + refresh | Nest |
+| User is authenticated staff | Access JWT on WS handshake |
+| User membership matches restaurant | `orders.subscribe` membership lookup |
+| Channel is restaurant-scoped | Server joins `restaurant:{id}:orders` only after authz |
+| No service-role key in browser | Never shipped; Nest owns fan-out |
+| Reconnect / fallback | Socket.IO reconnect + HTTP polling |
 
 ### 5.5 What not to do
 
 - Do not subscribe with anon key to unfiltered `orders` table.
 - Do not put PII in Realtime broadcasts.
 - Do not reuse one global channel for all restaurants.
+- Do not trust frontend totals or status updates.
 
 ---
 

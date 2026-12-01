@@ -113,10 +113,11 @@ enum DiscountType {
 enum OrderStatus {
   PENDING
   ACCEPTED
+  REJECTED
   PREPARING
   READY
-  SERVED
-  CANCELED
+  COMPLETED
+  CANCELLED
 }
 
 model User {
@@ -625,6 +626,8 @@ model Order {
   tableId        String      @map("table_id") @db.Uuid
   qrTokenId      String      @map("qr_token_id") @db.Uuid
   publicCode     String      @map("public_code")
+  /// Opaque public tracking token for customer status pages (not sequential).
+  trackingToken  String      @unique @map("tracking_token")
   status         OrderStatus @default(PENDING)
   customerName   String?     @map("customer_name")
   customerPhone  String?     @map("customer_phone")
@@ -637,7 +640,8 @@ model Order {
   placedAt       DateTime    @default(now()) @map("placed_at") @db.Timestamptz(6)
   acceptedAt     DateTime?   @map("accepted_at") @db.Timestamptz(6)
   readyAt        DateTime?   @map("ready_at") @db.Timestamptz(6)
-  servedAt       DateTime?   @map("served_at") @db.Timestamptz(6)
+  completedAt    DateTime?   @map("served_at") @db.Timestamptz(6)
+  rejectedAt     DateTime?   @map("rejected_at") @db.Timestamptz(6)
   canceledAt     DateTime?   @map("canceled_at") @db.Timestamptz(6)
   cancelReason   String?     @map("cancel_reason")
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)

@@ -66,7 +66,6 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude Next internals, static files, and the `/backend` BFF rewrite prefix
-  // so public/admin API calls are not locale-prefixed by next-intl.
-  matcher: ['/', '/(ar|en)/:path*', '/((?!_next|_vercel|backend|.*\\..*).*)'],
+  // Exclude Next internals, static files, the `/backend` BFF rewrite, and Socket.IO.
+  matcher: ['/', '/(ar|en)/:path*', '/((?!_next|_vercel|backend|socket\\.io|.*\\..*).*)'],
 };

@@ -39,12 +39,68 @@
     "showNav": "Show menu",
     "nav": {
       "overview": "Overview",
+      "orders": "Orders",
       "profile": "Restaurant profile",
       "branding": "Branding & media",
       "locales": "Languages",
       "menu": "Menu",
       "tables": "Tables & QR",
       "menuImport": "Menu import"
+    }
+  },
+  "OrdersPage": {
+    "title": "Live orders",
+    "description": "Accept, prepare, and complete table orders in real time.",
+    "loading": "Loading orders…",
+    "filter": "Filter by status",
+    "filterAll": "All statuses",
+    "emptyTitle": "No orders yet",
+    "emptyBody": "New customer orders will appear here instantly.",
+    "tableLabel": "Table {code}",
+    "total": "Total",
+    "notes": "Notes",
+    "realtime": {
+      "connecting": "Connecting live feed…",
+      "connected": "Live",
+      "disconnected": "Polling fallback",
+      "forbidden": "Live feed denied"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected",
+      "PREPARING": "Preparing",
+      "READY": "Ready",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "ACCEPTED": "Accept",
+      "REJECTED": "Reject",
+      "PREPARING": "Start preparing",
+      "READY": "Mark ready",
+      "COMPLETED": "Complete",
+      "CANCELLED": "Cancel"
+    }
+  },
+  "OrderTracking": {
+    "loading": "Loading your order…",
+    "confirmed": "Order confirmed",
+    "orderNumber": "Order #{code}",
+    "tableLabel": "Table {code}",
+    "items": "Items",
+    "total": "Total",
+    "notes": "Notes",
+    "watching": "Status updates automatically as the kitchen progresses.",
+    "final": "This order is finished.",
+    "status": {
+      "PENDING": "Pending restaurant confirmation",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected",
+      "PREPARING": "Being prepared",
+      "READY": "Ready",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
     }
   },
   "DashboardPage": {
@@ -212,7 +268,13 @@
     "tableLabel": "Table {code}",
     "browseOnly": "Browsing without a validated table QR.",
     "total": "Total",
-    "noCheckoutYet": "Checkout arrives in the next phase — prices shown are from the server menu.",
+    "serverPriced": "Preview total uses live menu prices. Final totals are calculated on the server.",
+    "needTable": "Scan a table QR before placing an order.",
+    "customerName": "Name (optional)",
+    "notes": "Notes (optional)",
+    "placeOrder": "Place order",
+    "placing": "Placing order…",
+    "placeFailed": "Could not place the order.",
     "clearCart": "Clear cart",
     "remove": "Remove",
     "addToCart": "Add to cart",

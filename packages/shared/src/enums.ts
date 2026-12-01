@@ -19,10 +19,11 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 export const OrderStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
   PREPARING: 'PREPARING',
   READY: 'READY',
-  SERVED: 'SERVED',
-  CANCELED: 'CANCELED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
 } as const;
 
 /** @see OrderStatus */
