@@ -17,7 +17,11 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in…",
-    "unknownError": "Login failed"
+    "unknownError": "Login failed",
+    "demoHintLabel": "Local demo accounts",
+    "demoHint": "Local seed / demo accounts (not for production):",
+    "demoSuperAdmin": "Super admin",
+    "demoOwner": "Restaurant owner"
   },
   "AuthActions": {
     "logout": "Log out",

@@ -19,7 +19,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
   const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('ChangeMeNow!123');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -54,6 +54,20 @@ export function LoginForm({ nextPath }: LoginFormProps) {
     <form className="panel stack" onSubmit={onSubmit}>
       <h1 className="brand">{t('title')}</h1>
       <p className="muted">{t('description')}</p>
+
+      <aside className="muted" aria-label={t('demoHintLabel')}>
+        <p>{t('demoHint')}</p>
+        <p>
+          <strong>{t('demoSuperAdmin')}</strong>
+          <br />
+          <span dir="ltr">admin@example.com / ChangeMeNow!123</span>
+        </p>
+        <p>
+          <strong>{t('demoOwner')}</strong>
+          <br />
+          <span dir="ltr">owner@demo-cafe.test / OwnerPass123!</span>
+        </p>
+      </aside>
 
       <label className="stack">
         <span>{t('email')}</span>

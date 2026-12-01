@@ -17,7 +17,11 @@
     "password": "كلمة المرور",
     "submit": "دخول",
     "submitting": "جاري الدخول…",
-    "unknownError": "فشل تسجيل الدخول"
+    "unknownError": "فشل تسجيل الدخول",
+    "demoHintLabel": "حسابات التجربة المحلية",
+    "demoHint": "حسابات التجربة المحلية (ليست للإنتاج):",
+    "demoSuperAdmin": "مدير المنصة",
+    "demoOwner": "مالك المطعم"
   },
   "AuthActions": {
     "logout": "تسجيل الخروج",

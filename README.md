@@ -82,12 +82,14 @@ pnpm db:migrate:deploy
 pnpm --filter @restaurant-saas/prisma seed
 ```
 
-Default seeded super admin (local only):
+Default local accounts:
 
-- Email: `admin@example.com`
-- Password: `ChangeMeNow!123`
+| Role | Email | Password |
+| --- | --- | --- |
+| Super admin (seeded) | `admin@example.com` | `ChangeMeNow!123` |
+| Restaurant owner (demo cafe) | `owner@demo-cafe.test` | `OwnerPass123!` |
 
-Seed also creates feature definitions and `STARTER` / `GROWTH` / `ENTERPRISE` plans.
+Seed creates the super admin plus feature definitions and `STARTER` / `GROWTH` / `ENTERPRISE` plans. Create a restaurant (and its owner) from Super Admin → Restaurants, or use the demo owner above when that account already exists in your local DB.
 
 ### 5. Run apps
 
