@@ -9,15 +9,22 @@
 - Docker Desktop (لـ PostgreSQL)
 - Git
 
-## 2) تنزيل الكود
+## 2) تنزيل الكود (Windows — مسارك `A:\Projects`)
 
-```bash
-git clone <REPO_URL> mashawirk-booking-platform
+PowerShell:
+
+```powershell
+cd A:\Projects
+git clone https://origin.cursor.com/git/ahmed-taher/mashawirk-booking-platform.git
 cd mashawirk-booking-platform
-# أفضل فرع فيه أحدث الميزات حالياً (Phase 9 + تعديلات UX):
-git checkout cursor/restaurant-saas-admin-ux-order-cancel-45ac
-# أو بعد الدمج على main:
-# git checkout main && git pull
+git checkout cursor/restaurant-saas-menu-category-ux-45ac
+```
+
+أو بعد دمج الـ PRs على `main`:
+
+```powershell
+git checkout main
+git pull
 ```
 
 ## 3) إعداد البيئة
