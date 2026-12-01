@@ -3,12 +3,14 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 
 import { AppModule } from './app.module';
 import { loadEnv } from './config/env';
 
 /**
- * Boots the NestJS HTTP server with CORS and optional Swagger docs.
+ * Boots the NestJS HTTP server with CORS, security headers, and optional Swagger docs.
  */
 async function bootstrap(): Promise<void> {
   const env = loadEnv();
@@ -16,18 +18,27 @@ async function bootstrap(): Promise<void> {
     bufferLogs: true,
   });
 
+  app.use(helmet({
+    contentSecurityPolicy: env.NODE_ENV === 'production',
+    crossOriginResourcePolicy: { policy: 'same-site' },
+  }));
+  app.use(cookieParser());
   app.setGlobalPrefix('api/v1');
   app.enableCors({
     origin: env.CORS_ORIGINS,
     credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
 
   if (env.SWAGGER_ENABLED) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Restaurant SaaS API')
       .setDescription('Multi-tenant QR ordering platform API')
-      .setVersion('0.1.0')
+      .setVersion('0.2.0')
+      .addCookieAuth('access_token')
       .addTag('health')
+      .addTag('auth')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

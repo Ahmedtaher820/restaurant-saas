@@ -6,7 +6,7 @@ Multi-tenant restaurant ordering platform with:
 - **Restaurant Admin** dashboard shell
 - **Super Admin** platform shell
 
-Phase 1 delivers **foundation and infrastructure only** (no auth / business features yet).
+Phase 2 delivers **authentication and core security** (login/logout, JWT cookies, CSRF, refresh rotation). Restaurant business features are not implemented yet.
 
 Architecture docs:
 
@@ -75,14 +75,18 @@ docker compose up -d
 
 **Local Postgres alternative:** create role/database matching `.env.example`.
 
-### 4. Generate Prisma client + migrate
+### 4. Generate Prisma client + migrate + seed
 
 ```bash
 pnpm db:generate
-pnpm db:migrate
+pnpm db:migrate:deploy
+pnpm --filter @restaurant-saas/prisma seed
 ```
 
-For the first migration name, use `init` when Prisma prompts.
+Default seeded super admin (local only):
+
+- Email: `admin@example.com`
+- Password: `ChangeMeNow!123`
 
 ### 5. Run apps
 
@@ -96,8 +100,13 @@ pnpm dev:web
 ```
 
 - Web: http://localhost:3000/ar  
+- Login: http://localhost:3000/ar/login  
 - API health: http://localhost:3001/api/v1/health  
 - Swagger: http://localhost:3001/api/docs  
+- Postman: `docs/postman/Restaurant_SaaS_Auth.postman_collection.json`
+
+For direct API/Postman cookie paths, set `AUTH_COOKIE_PATH_PREFIX=/api/v1` in `apps/api/.env`.
+The web BFF uses `AUTH_COOKIE_PATH_PREFIX=/backend` (default).
 
 ## Quality commands
 
@@ -111,5 +120,6 @@ pnpm build
 ## Notes
 
 - Arabic (`ar`, RTL) is the default locale; English (`en`, LTR) is also wired.
+- Access/refresh tokens are httpOnly cookies only — never `localStorage`.
 - The previous Mashawirk Nuxt marketing site lives under `legacy/mashawirk-marketing` and is not part of the Turborepo pipeline.
-- Authentication, QR validation, ordering, and Realtime arrive in later phases.
+- QR validation, ordering, and Realtime arrive in later phases.

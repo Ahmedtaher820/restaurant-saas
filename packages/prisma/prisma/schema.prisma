@@ -82,8 +82,36 @@ model User {
   qrTokensCreated     QrToken[]          @relation("QrCreatedBy")
   orderStatusEvents   OrderStatusEvent[]
   auditLogs           AuditLog[]
+  authSessions        AuthSession[]
 
   @@map("users")
+}
+
+/**
+ * Server-side refresh-token sessions.
+ * Only the hash of the refresh token is stored; rotation creates a new row and revokes the old one.
+ */
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @map("refresh_token_hash")
+  familyId         String    @map("family_id") @db.Uuid
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedById     String?   @map("replaced_by_id") @db.Uuid
+  userAgent        String?   @map("user_agent")
+  ip               String?
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(6)
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replacedBy AuthSession? @relation("SessionReplacement", fields: [replacedById], references: [id])
+  replaces   AuthSession[] @relation("SessionReplacement")
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([refreshTokenHash])
+  @@map("auth_sessions")
 }
 
 model Restaurant {

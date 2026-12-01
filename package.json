@@ -33,7 +33,8 @@
       "@nestjs/core",
       "esbuild",
       "@swc/core",
-      "@parcel/watcher"
+      "@parcel/watcher",
+      "argon2"
     ]
   }
 }

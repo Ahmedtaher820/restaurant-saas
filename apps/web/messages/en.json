@@ -2,19 +2,33 @@
   "HomePage": {
     "brand": "Restaurant SaaS",
     "title": "QR ordering foundation",
-    "description": "Phase 1 infrastructure is online. Authentication and business features arrive in later phases.",
+    "description": "Phase 2 authentication is online. Restaurant business features arrive in later phases.",
     "apiStatus": "API status",
     "loading": "Checking API…",
     "error": "Unable to reach the API",
-    "adminLink": "Restaurant admin (placeholder)",
-    "platformLink": "Super admin (placeholder)"
+    "adminLink": "Restaurant admin",
+    "platformLink": "Super admin",
+    "loginLink": "Login"
+  },
+  "LoginPage": {
+    "title": "Sign in",
+    "description": "Use your platform or restaurant account. Tokens are stored in secure HTTP-only cookies.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "unknownError": "Login failed"
+  },
+  "AuthActions": {
+    "logout": "Log out",
+    "loggingOut": "Logging out…"
   },
   "AdminShell": {
     "title": "Restaurant Admin",
-    "placeholder": "Admin dashboard shell — auth arrives in Phase 2."
+    "placeholder": "Protected admin shell. Menu and orders arrive in later phases."
   },
   "PlatformShell": {
     "title": "Super Admin",
-    "placeholder": "Platform dashboard shell — auth arrives in Phase 2."
+    "placeholder": "Protected platform shell. Restaurant management arrives in later phases."
   }
 }

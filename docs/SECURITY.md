@@ -1,6 +1,6 @@
 # Security Architecture — Multi-Tenant Restaurant SaaS
 
-> **Status:** Architecture proposal — awaiting review before Phase 1.  
+> **Status:** Phase 2 authentication implemented.  
 > **Principle:** Security-first, defense in depth.  
 > **Last updated:** 2026-12-01
 
@@ -83,25 +83,60 @@ Automated tests must include:
 | Restaurant Owner / Manager / Staff | Email + password → JWT (membership-scoped) |
 | Customer (diner) | **No account** at MVP; **Order Session** after QR validation |
 
-### 3.2 Admin / platform tokens
+### 3.2 Admin / platform tokens (Phase 2 — implemented)
 
-**Assumption S2:** NestJS issues tokens (not Supabase Auth) for clearer multi-role control.
+**Decision S2:** NestJS issues tokens (not Supabase Auth).
 
-| Token | Storage | TTL (proposal) | Contents |
-|-------|---------|----------------|----------|
-| Access JWT | Memory / short-lived; optional non-httpOnly only if unavoidable — prefer **httpOnly cookie** | 15 minutes | `sub`, `role`, `restaurantId?`, `sid` |
-| Refresh token | httpOnly, Secure, SameSite=Lax/Strict cookie | 7–30 days | Opaque id → server-side session row (or hashed refresh store) |
+| Token | Storage | TTL | Contents |
+|-------|---------|-----|----------|
+| Access JWT | **httpOnly** cookie `access_token` (Path `/`) | 15 minutes (`JWT_ACCESS_TTL_SECONDS`) | `sub`, `role`, `restaurantId?`, `sid`, `email`, `fullName` |
+| Refresh token | **httpOnly** cookie `refresh_token` (Path `{AUTH_COOKIE_PATH_PREFIX}/auth`) | 7 days | Opaque random; only **SHA-256 hash** stored in `auth_sessions` |
+| CSRF token | Non-httpOnly cookie `csrf_token` + response body | Tied to refresh TTL | Double-submit via `X-CSRF-Token` header |
 
-Password hashing: **Argon2id**.
+Password hashing: **Argon2id** (`argon2` package, type `argon2id`).
 
-Login flow:
+#### Cookie + BFF notes
 
-1. `POST /api/v1/auth/login`
-2. Verify credentials + `is_active` + membership if restaurant role
-3. Issue access + refresh
-4. Audit `LOGIN_SUCCESS` / `LOGIN_FAILURE` (rate-limited)
+- The Next.js app proxies `/backend/*` → Nest `/api/v1/*` so auth cookies are first-party to the web origin.
+- `AUTH_COOKIE_PATH_PREFIX` is `/backend` for the BFF and `/api/v1` for direct API/Postman testing.
+- **Never** store access/refresh tokens in `localStorage` or frontend bundles.
+- CSRF token may be held **in memory only** on the client.
 
-Logout: revoke refresh session server-side.
+#### Login flow
+
+1. `GET /api/v1/auth/csrf` — sets CSRF cookie, returns `csrfToken`
+2. `POST /api/v1/auth/login` with `X-CSRF-Token` + email/password
+3. Verify credentials + `is_active`; resolve optional `restaurantId` from membership
+4. Create `auth_sessions` row (hashed refresh + `familyId`)
+5. Set access/refresh/csrf cookies; audit `LOGIN_SUCCESS`
+6. Failed attempts log `LOGIN_FAILURE` **without passwords**; login is rate-limited
+
+#### Refresh rotation
+
+1. `POST /api/v1/auth/refresh` (CSRF required)
+2. Lookup session by refresh hash
+3. If session already revoked → **reuse detected** → revoke entire `familyId`, clear cookies, 401
+4. Otherwise create replacement session, revoke previous, set new cookies
+
+#### Logout
+
+`POST /api/v1/auth/logout` revokes the current refresh session (if present) and clears cookies.
+
+#### Endpoints
+
+| Method | Path | Auth |
+|--------|------|------|
+| GET | `/auth/csrf` | Public |
+| POST | `/auth/login` | Public + CSRF + throttle |
+| POST | `/auth/refresh` | Public + CSRF + refresh cookie |
+| POST | `/auth/logout` | Public + CSRF |
+| GET | `/auth/me` | Access JWT cookie |
+
+#### Frontend protection
+
+- Middleware blocks `/admin/*` and `/super-admin/*` without a verifiable access JWT cookie.
+- Login UI: `/{locale}/login`
+- Postman collection: `docs/postman/Restaurant_SaaS_Auth.postman_collection.json`
 
 ### 3.3 Customer order session
 

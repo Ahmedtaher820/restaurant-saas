@@ -16,6 +16,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="muted">{t('description')}</p>
         <ApiHealthBadge />
         <div className="nav-row">
+          <Link href="/login">{t('loginLink')}</Link>
           <Link href="/admin/dashboard">{t('adminLink')}</Link>
           <Link href="/super-admin/restaurants">{t('platformLink')}</Link>
         </div>

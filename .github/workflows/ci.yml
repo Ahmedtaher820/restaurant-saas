@@ -26,8 +26,14 @@ jobs:
     env:
       DATABASE_URL: postgresql://restaurant:restaurant@localhost:5432/restaurant_saas?schema=public
       DIRECT_URL: postgresql://restaurant:restaurant@localhost:5432/restaurant_saas?schema=public
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001/api/v1
+      NEXT_PUBLIC_API_BASE_URL: /backend
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      API_INTERNAL_URL: http://127.0.0.1:3001
+      JWT_ACCESS_SECRET: ci-only-change-me-to-a-long-random-secret-32b
+      AUTH_COOKIE_PATH_PREFIX: /api/v1
+      COOKIE_SECURE: 'false'
+      SEED_SUPERADMIN_EMAIL: admin@example.com
+      SEED_SUPERADMIN_PASSWORD: ChangeMeNow!123
 
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +55,9 @@ jobs:
 
       - name: Migrate database
         run: pnpm db:migrate:deploy
+
+      - name: Seed database
+        run: pnpm --filter @restaurant-saas/prisma seed
 
       - name: Lint
         run: pnpm lint

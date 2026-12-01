@@ -1,4 +1,18 @@
+import { config as loadDotenv } from 'dotenv';
 import { z } from 'zod';
+
+// Ensure `.env` is available before Nest module factories evaluate.
+loadDotenv();
+
+const booleanFromEnv = z
+  .union([z.boolean(), z.string()])
+  .default(true)
+  .transform((value) => {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+    return value === 'true' || value === '1';
+  });
 
 const envSchema = z
   .object({
@@ -16,19 +30,21 @@ const envSchema = z
           .map((origin) => origin.trim())
           .filter(Boolean),
       ),
-    SWAGGER_ENABLED: z
-      .union([z.boolean(), z.string()])
-      .default(true)
-      .transform((value) => {
-        if (typeof value === 'boolean') {
-          return value;
-        }
-        return value === 'true' || value === '1';
-      }),
+    SWAGGER_ENABLED: booleanFromEnv,
+    JWT_ACCESS_SECRET: z.string().min(32),
+    JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+    REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 24 * 7),
+    COOKIE_SECURE: booleanFromEnv.default(false),
+    COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
+    AUTH_COOKIE_PATH_PREFIX: z.string().default('/backend'),
+    THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
+    THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+    AUTH_THROTTLE_LIMIT: z.coerce.number().int().positive().default(10),
   })
   .transform((env) => ({
     ...env,
     DIRECT_URL: env.DIRECT_URL ?? env.DATABASE_URL,
+    COOKIE_SECURE: env.NODE_ENV === 'production' ? true : env.COOKIE_SECURE,
   }));
 
 /** Validated runtime environment for the API process. */

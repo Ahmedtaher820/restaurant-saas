@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { HealthResponse } from '@restaurant-saas/shared';
 
+import { Public } from '../../common/decorators/public.decorator';
 import { HealthService } from './health.service';
 
 @ApiTags('health')
@@ -12,6 +13,7 @@ export class HealthController {
   /**
    * Liveness/readiness endpoint used by local tooling and future probes.
    */
+  @Public()
   @Get()
   @ApiOperation({ summary: 'API health check' })
   @ApiOkResponse({ description: 'Service health snapshot' })

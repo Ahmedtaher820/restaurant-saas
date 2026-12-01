@@ -201,18 +201,21 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 2 — Identity, tenancy, platform admin
+### Phase 2 — Authentication and core security
 
 **Deliverables**
 
-- Auth module: register/invite (as designed), login, refresh, logout, Argon2.
-- Users + restaurant_members + RBAC guards.
-- Super Admin: create restaurant, assign owner, activate/suspend.
-- Subscriptions + feature flag resolution.
-- Audit log for auth and tenant admin actions.
-- Admin/super-admin Next.js auth layouts (protected).
+- [x] Auth module: login, refresh rotation, logout, Argon2id.
+- [x] `auth_sessions` Prisma model + migration (hashed refresh, family revoke).
+- [x] Short-lived JWT access cookie + httpOnly refresh cookie.
+- [x] CSRF double-submit, rate limiting, Helmet headers, Zod validation, exception filter.
+- [x] JWT + Roles guards; `/auth/me`.
+- [x] Frontend login page + middleware-protected admin/platform shells.
+- [x] Negative automated auth tests + Postman collection.
+- [x] SECURITY.md authentication section updated.
+- [ ] Super Admin restaurant CRUD / invites / subscriptions (deferred to later platform phase).
 
-**Exit criteria:** Isolation tests for membership; Swagger docs for auth/platform routes; cannot access admin APIs without role.
+**Exit criteria:** Auth e2e green; protected routes redirect when logged out; tokens never in localStorage.
 
 ---
 
