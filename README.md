@@ -39,7 +39,7 @@ packages/eslint-config Shared ESLint flat configs
 docs/             Architecture & ops documents
 ```
 
-GitHub + Vercel (split / root directories): [`docs/GITHUB_VERCEL.md`](docs/GITHUB_VERCEL.md)
+Ship to GitHub + Vercel + Railway: [`docs/SHIP.md`](docs/SHIP.md)
 
 ## Prerequisites
 
