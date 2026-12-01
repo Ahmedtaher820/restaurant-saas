@@ -2,7 +2,7 @@
 
 > **Status:** Architecture proposal — awaiting review before Phase 1.  
 > **Principle:** Security-first, defense in depth.  
-> **Last updated:** 2026-03-01
+> **Last updated:** 2026-12-01
 
 ---
 

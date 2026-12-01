@@ -3,7 +3,7 @@
 > **Status:** Architecture proposal — awaiting review before Phase 1.  
 > **Engine:** PostgreSQL (Supabase)  
 > **ORM:** Prisma (migration owner)  
-> **Last updated:** 2026-03-01
+> **Last updated:** 2026-12-01
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Status:** Architecture proposal — awaiting review before Phase 1.  
 > **Rule:** Do not start Phase 1 until architecture decisions in this set of docs are approved.  
-> **Last updated:** 2026-03-01
+> **Last updated:** 2026-12-01
 
 ---
 
