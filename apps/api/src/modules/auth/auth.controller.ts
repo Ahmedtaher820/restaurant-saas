@@ -7,6 +7,7 @@ import type { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { REFRESH_COOKIE } from '../../common/constants/cookies';
+import { SwitchRestaurantDto } from '../restaurants/dto/restaurant.dto';
 import { AuthService } from './auth.service';
 import type { AuthenticatedUser } from './auth.types';
 import { LoginDto } from './dto/login.dto';
@@ -81,5 +82,20 @@ export class AuthController {
   @ApiOperation({ summary: 'Current authenticated user' })
   me(@CurrentUser() user: AuthenticatedUser): AuthUser {
     return this.authService.getMe(user);
+  }
+
+  /**
+   * Switches active restaurant after membership verification.
+   */
+  @Post('switch-restaurant')
+  @HttpCode(200)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Switch active restaurant (membership-verified)' })
+  switchRestaurant(
+    @Body() body: SwitchRestaurantDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthSessionResponse> {
+    return this.authService.switchRestaurant(user, body.restaurantId, res);
   }
 }

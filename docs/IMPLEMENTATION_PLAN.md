@@ -1,7 +1,6 @@
 # Implementation Plan — Multi-Tenant Restaurant SaaS
 
-> **Status:** Architecture proposal — awaiting review before Phase 1.  
-> **Rule:** Do not start Phase 1 until architecture decisions in this set of docs are approved.  
+> **Status:** Phases 0–3 implemented (architecture → foundation → auth → multi-tenant RBAC).  
 > **Last updated:** 2026-12-01
 
 ---
@@ -213,13 +212,28 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 - [x] Frontend login page + middleware-protected admin/platform shells.
 - [x] Negative automated auth tests + Postman collection.
 - [x] SECURITY.md authentication section updated.
-- [ ] Super Admin restaurant CRUD / invites / subscriptions (deferred to later platform phase).
 
 **Exit criteria:** Auth e2e green; protected routes redirect when logged out; tokens never in localStorage.
 
 ---
 
-### Phase 3 — Catalog, tables, QR, media
+### Phase 3 — Multi-tenant RBAC
+
+**Deliverables**
+
+- [x] Restaurant + membership authorization services/guards.
+- [x] Super Admin restaurant create/list/update/soft-delete + member APIs.
+- [x] Restaurant admin APIs scoped by verified membership (OWNER/MANAGER/STAFF).
+- [x] Never trust body `restaurantId` for authorization.
+- [x] PostgreSQL RLS migration + Prisma interaction documented in SECURITY.md.
+- [x] Cross-tenant negative e2e tests (A cannot access B).
+- [ ] Menu/catalog features (explicitly out of scope for Phase 3).
+
+**Exit criteria:** Tenancy e2e green; IDOR/cross-tenant attempts return 403.
+
+---
+
+### Phase 4 — Catalog, tables, QR, media
 
 **Deliverables**
 
@@ -234,7 +248,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 4 — Ordering & restaurant operations
+### Phase 5 — Ordering & restaurant operations
 
 **Deliverables**
 
@@ -248,7 +262,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 5 — Realtime & hardening
+### Phase 6 — Realtime & hardening
 
 **Deliverables**
 
@@ -262,7 +276,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 6 — Billing polish, observability, production readiness
+### Phase 7 — Billing polish, observability, production readiness
 
 **Deliverables**
 
@@ -281,11 +295,12 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 ```text
 Phase 0 (docs/approval)
     → Phase 1 (scaffold)
-        → Phase 2 (auth/tenancy)
-            → Phase 3 (catalog/QR/media)
-                → Phase 4 (orders)
-                    → Phase 5 (realtime/hardening)
-                        → Phase 6 (production readiness)
+        → Phase 2 (auth)
+            → Phase 3 (multi-tenant RBAC)
+                → Phase 4 (catalog/QR/media)
+                    → Phase 5 (orders)
+                        → Phase 6 (realtime/hardening)
+                            → Phase 7 (production readiness)
 ```
 
 No feature phase starts without Phase 0 approval and Phase 1 foundation.

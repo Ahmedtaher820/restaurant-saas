@@ -1,6 +1,6 @@
 # Security Architecture — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phase 2 authentication implemented.  
+> **Status:** Phase 3 multi-tenant RBAC implemented.  
 > **Principle:** Security-first, defense in depth.  
 > **Last updated:** 2026-12-01
 
@@ -45,31 +45,55 @@ Chosen over schema-per-tenant or database-per-tenant for operational simplicity 
 └─────────────────────────────────────────────────────────┘
 ```
 
-**Hard rule:** A bug at L3/L4 must still fail closed at L5 for any path that touches the database with a constrained role. NestJS primary DB role should still use a user that respects RLS **or** a dedicated app role with forced `restaurant_id` checks in a Prisma extension (Assumption **S1** — pick one implementation in Phase 1).
+**Hard rule:** Never trust `restaurantId` from a request body as authorization. Tenant access is resolved from authenticated membership (or verified super-admin action on an explicit route param / `X-Restaurant-Id` header that is still membership-checked for restaurant users).
 
-**Recommendation (S1):**
+### 2.3 Phase 3 decision (S1) — Prisma + PostgreSQL RLS
 
-1. NestJS uses a DB role that **bypasses RLS** only for trusted server paths, **and**
-2. Enforce tenant filtering via a **Prisma Client extension** that injects `restaurantId` on all tenant models, **and**
-3. Enable RLS for Supabase Realtime / any browser-facing Supabase client using a restricted anon/authenticated key.
+| Layer | Phase 3 behavior |
+|-------|------------------|
+| NestJS / Prisma DB role | Connects as `restaurant` with **`BYPASSRLS`** (trusted server). Application guards + explicit `restaurantId` filters are the primary control. |
+| Constrained role | Migration creates `restaurant_app` **without** `BYPASSRLS` for future Realtime / least-privilege DB users. |
+| RLS | Enabled + **FORCE** on `restaurants`, `restaurant_members`, `audit_logs`. Policies key off session GUCs `app.restaurant_id` and `app.is_platform`. |
+| Request authz | `TenantGuard` + `TenantAccessService` verify membership before controllers run. |
 
-Document which DB role Nest uses in runbooks; never expose service role to browsers.
+How RLS works with Prisma today:
 
-### 2.3 Tenant context propagation
+1. Prisma migrations/runtime use `DATABASE_URL` as role `restaurant` (bypass).
+2. Tenant isolation for HTTP APIs is enforced in Nest (`TenantAccessService`) by loading `restaurant_members` for `(userId, restaurantId)` and rejecting mismatches with 403.
+3. Body fields such as `restaurantId` are **ignored** for authorization; admin routes use the verified `request.tenant.restaurantId`.
+4. To exercise RLS (defense-in-depth / Realtime later), connect as `restaurant_app` and run:
+   ```sql
+   SELECT set_config('app.restaurant_id', '<uuid>', true);
+   SELECT set_config('app.is_platform', 'false', true);
+   ```
+5. Platform operators set `app.is_platform = true` when using the constrained role.
 
-1. Admin JWT contains `sub` (userId), `role`, and `restaurantId` (active tenant).
-2. `TenantContextMiddleware` / guard loads membership; rejects mismatch.
-3. `@TenantId()` decorator supplies id to services.
-4. Super-admin routes omit automatic tenant; require explicit `restaurantId` param when acting on a tenant.
-5. Public QR/order session cookie contains `restaurantId` + `tableId` + `qrTokenId` (signed); all public writes bind to that context — client-supplied restaurant id is ignored.
+### 2.4 Tenant context propagation (implemented)
 
-### 2.4 Cross-tenant test requirements
+1. Access JWT contains `sub`, `role`, and `restaurantId` (active membership, nullable for super-admin).
+2. `@RequireTenant()` + `TenantGuard` resolve access from route param → `X-Restaurant-Id` → JWT claim, then **verify membership**.
+3. `@CurrentTenant()` exposes the verified context to controllers/services.
+4. Super-admin routes under `/platform/restaurants/:restaurantId` require an explicit restaurant id and `SUPER_ADMIN` / `PLATFORM_SUPPORT`.
+5. `POST /auth/switch-restaurant` re-issues the access cookie only after membership verification.
 
-Automated tests must include:
+### 2.5 Role mapping (Phase 3)
 
-- Staff A cannot `GET/PATCH` staff B’s product by id.
-- Order session for restaurant A cannot create order under restaurant B.
-- Realtime subscribe to `restaurant:B:orders` fails for user of A.
+| Phase brief name | Implementation |
+|------------------|----------------|
+| SUPER_ADMIN | `UserRole.SUPER_ADMIN` |
+| RESTAURANT_ADMIN | `UserRole.RESTAURANT_OWNER` + membership `MemberRole.OWNER` |
+| RESTAURANT_STAFF | `UserRole.RESTAURANT_STAFF` + membership `MemberRole.STAFF` |
+| Optional manager | `UserRole.RESTAURANT_MANAGER` + `MemberRole.MANAGER` (member invites / settings) |
+
+### 2.6 Cross-tenant test requirements
+
+Automated tests (`apps/api/test/tenancy.e2e.test.ts`) prove:
+
+- Owner A cannot read/update restaurant B via header spoofing or platform routes.
+- Owner A updates only restaurant A.
+- Super admin can manage A and B.
+- Switch-restaurant into a foreign tenant is rejected.
+- Body `restaurantId` cannot authorize cross-tenant writes.
 
 ---
 

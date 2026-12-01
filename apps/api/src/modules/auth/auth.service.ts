@@ -12,6 +12,7 @@ import type { Request, Response } from 'express';
 import { generateOpaqueToken, hashToken } from '../../common/utils/crypto.util';
 import { loadEnv } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
+import { TenantAccessService } from '../tenancy/tenant-access.service';
 import type { AuthenticatedUser } from './auth.types';
 import { CookieService } from './cookie.service';
 import { PasswordService } from './password.service';
@@ -35,6 +36,7 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
     private readonly cookies: CookieService,
+    private readonly tenantAccess: TenantAccessService,
   ) {}
 
   /**
@@ -275,6 +277,45 @@ export class AuthService {
    */
   getMe(user: AuthenticatedUser): AuthUser {
     return this.toAuthUser(user);
+  }
+
+  /**
+   * Switches the active restaurant claim after verifying membership.
+   * The client-supplied restaurantId is never trusted without membership checks.
+   */
+  async switchRestaurant(
+    user: AuthenticatedUser,
+    restaurantId: string,
+    res: Response,
+  ): Promise<AuthSessionResponse> {
+    const tenant = await this.tenantAccess.resolveTenantAccess(user, restaurantId);
+    const csrfToken = generateOpaqueToken(24);
+    const accessToken = await this.tokens.signAccessToken({
+      sub: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      restaurantId: tenant.restaurantId,
+      sid: user.sessionId,
+    });
+
+    this.cookies.setAccessAndCsrfCookies(res, {
+      accessToken,
+      csrfToken,
+      accessMaxAgeSeconds: this.env.JWT_ACCESS_TTL_SECONDS,
+      refreshMaxAgeSeconds: this.env.REFRESH_TOKEN_TTL_SECONDS,
+    });
+
+    return {
+      user: this.toAuthUser({
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+        restaurantId: tenant.restaurantId,
+      }),
+      csrfToken,
+    };
   }
 
   /**

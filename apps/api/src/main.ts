@@ -39,6 +39,8 @@ async function bootstrap(): Promise<void> {
       .addCookieAuth('access_token')
       .addTag('health')
       .addTag('auth')
+      .addTag('platform-restaurants')
+      .addTag('admin-restaurants')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

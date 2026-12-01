@@ -73,6 +73,33 @@ export class CookieService {
     });
   }
 
+  /**
+   * Updates access + CSRF cookies without touching the refresh cookie.
+   */
+  setAccessAndCsrfCookies(
+    res: Response,
+    input: {
+      accessToken: string;
+      csrfToken: string;
+      accessMaxAgeSeconds: number;
+      refreshMaxAgeSeconds: number;
+    },
+  ): void {
+    const base = this.baseOptions();
+    res.cookie(ACCESS_COOKIE, input.accessToken, {
+      ...base,
+      httpOnly: true,
+      maxAge: input.accessMaxAgeSeconds * 1000,
+      path: '/',
+    });
+    res.cookie(CSRF_COOKIE, input.csrfToken, {
+      ...base,
+      httpOnly: false,
+      maxAge: input.refreshMaxAgeSeconds * 1000,
+      path: '/',
+    });
+  }
+
   private baseOptions(): CookieOptions {
     return {
       secure: this.env.COOKIE_SECURE,
