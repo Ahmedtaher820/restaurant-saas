@@ -1,0 +1,326 @@
+# Implementation Plan — Multi-Tenant Restaurant SaaS
+
+> **Status:** Architecture proposal — awaiting review before Phase 1.  
+> **Rule:** Do not start Phase 1 until architecture decisions in this set of docs are approved.  
+> **Last updated:** 2026-03-01
+
+---
+
+## 1. Coding standards
+
+### 1.1 TypeScript
+
+- `"strict": true` in all packages; enable `noUncheckedIndexedAccess` (recommended).
+- Ban implicit `any`; ESLint `@typescript-eslint/no-explicit-any` as error.
+- Prefer `unknown` + narrowing at boundaries.
+- Shared types/schemas live in `packages/shared` — do not duplicate DTOs.
+
+### 1.2 Naming
+
+| Kind | Convention |
+|------|------------|
+| Files (TS/TSX) | `kebab-case.ts` / `kebab-case.tsx` |
+| React components | `PascalCase` export |
+| Nest modules/services | `PascalCase` class; file `orders.service.ts` |
+| DB tables | `snake_case` plural |
+| Prisma models | `PascalCase` singular (`DiningTable`) |
+| Env vars | `SCREAMING_SNAKE_CASE` |
+| Zod schemas | `createOrderSchema`, type `CreateOrderInput` |
+
+### 1.3 NestJS
+
+- One feature per module; export only needed providers.
+- Controllers stay thin; business logic in services.
+- No raw SQL in controllers; use Prisma (or repository helper).
+- Every tenant-scoped service method accepts `restaurantId` from trusted context — never from unchecked body alone.
+- Use dependency injection; avoid service locators.
+
+### 1.4 Next.js / React
+
+- App Router server components by default; mark client components explicitly.
+- Feature folders under `features/` for domain UI + hooks.
+- TanStack Query for server data; Zustand only for client ephemeral state.
+- No fetch waterfalls without need; prefer parallel loaders.
+- Accessibility: labels, focus states, keyboard ops for cart/checkout.
+
+### 1.5 Git / PR
+
+- Branch: `cursor/<descriptive-name>-…` (or team convention).
+- Small PRs per phase slice.
+- Conventional commits: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`.
+- No secrets in commits.
+
+---
+
+## 2. TSDoc / documentation standards
+
+### 2.1 When TSDoc is required
+
+- All **exported** functions, classes, and public React hooks in `packages/shared` and `apps/api`.
+- All Nest controllers (brief module purpose) and non-obvious services.
+- Complex pure functions (pricing, QR hashing, feature resolution).
+
+### 2.2 Style
+
+```ts
+/**
+ * Validates a public QR token and returns a bound order session context.
+ *
+ * @param rawToken - Opaque token from the QR URL path
+ * @returns Session claims for cookie issuance
+ * @throws {QrValidationError} When token is missing, revoked, rotated, or expired
+ */
+```
+
+- Use `@param`, `@returns`, `@throws` for public APIs.
+- Document security assumptions inline when relevant (`@remarks SECURITY:`).
+- Keep comments why/why-not, not what the next line does.
+- OpenAPI/Swagger descriptions must match TSDoc intent for public HTTP endpoints.
+
+### 2.3 Markdown docs
+
+- Architecture changes update `docs/ARCHITECTURE.md` / `DATABASE.md` / `SECURITY.md` in the same PR when behavior changes.
+- ADR entries appended when decisions flip.
+
+---
+
+## 3. Linting & formatting
+
+| Tool | Scope |
+|------|--------|
+| ESLint flat config | shared preset: TypeScript, import order, Nest + React plugins as applicable |
+| Prettier | shared; run via `pnpm format` |
+| EditorConfig | UTF-8, LF, final newline |
+| Husky + lint-staged (optional Phase 1) | pre-commit lint/format on staged files |
+| `pnpm typecheck` | `tsc --noEmit` per package |
+| Prisma | `prisma validate` + format in CI |
+
+CI gate: **lint + typecheck + unit tests** must pass before merge.
+
+---
+
+## 4. Testing strategy
+
+### 4.1 Pyramid
+
+| Layer | Tools | Focus |
+|-------|-------|-------|
+| Unit | Vitest / Jest | Pure logic: pricing, QR hash, feature resolution, status transitions |
+| Integration | Vitest + testcontainers/Postgres or Supabase local | Prisma queries, Nest modules with auth guards |
+| E2E | Playwright | QR → menu → cart → order; admin login → accept order |
+| Contract | OpenAPI lint / schema tests | Shared Zod ↔ route DTOs |
+
+### 4.2 Mandatory security tests
+
+- Cross-tenant isolation (see `SECURITY.md` §2.4).
+- QR revoked/rotated/expired rejected.
+- Role matrix smoke tests for critical routes.
+- Realtime token mint rejects wrong restaurant membership.
+
+### 4.3 Coverage targets (guidance, not vanity)
+
+- Critical domain (`orders`, `qr`, `auth`, tenant guard): high coverage.
+- UI chrome: prefer E2E over brittle unit snapshots.
+
+### 4.4 Test data
+
+- Factories/fixtures per tenant (`restaurantA`, `restaurantB`).
+- Never use production data.
+- Seed script for local demo only.
+
+---
+
+## 5. Scalability, performance, and security risks
+
+### 5.1 Scalability / performance
+
+| Risk | Mitigation |
+|------|------------|
+| Hot restaurant order spikes | Indexes on `(restaurant_id, status, placed_at)`; connection pooling; optional queue later |
+| Large menus | Pagination/category fetch; CDN cache public menu GETs with short TTL + purge on publish |
+| N+1 Prisma queries | `include`/`select` discipline; query reviews |
+| Realtime fan-out cost | Thin events + refetch; per-restaurant channels |
+| R2 bandwidth | Image size limits, WebP variants (later), CDN caching |
+| Monolith growth | Keep modules bounded; extract workers only when needed |
+
+### 5.2 Security risks
+
+| Risk | Mitigation |
+|------|------------|
+| Cross-tenant IDOR | Tenant Prisma extension + tests + RLS for Realtime paths |
+| QR leakage / photocopy | Rotation tooling; monitoring anomalous use_count |
+| JWT XSS theft | httpOnly cookies; tight CSP |
+| Credential stuffing | Rate limits; lockout/backoff; optional MFA later |
+| Presigned URL abuse | Short TTL; content-type + size; prefix checks |
+| Dependency CVEs | Automated updates + CI audit |
+| Insider super-admin misuse | Audit logs; least privilege roles |
+
+### 5.3 Operational risks
+
+| Risk | Mitigation |
+|------|------------|
+| Prisma + PgBouncer transaction mode issues | Separate `DATABASE_URL` (pooler) vs `DIRECT_URL` (migrations) |
+| Migration downtime | Expand/contract migrations; avoid heavy locks |
+| Env drift | Zod-validated config at boot |
+| Existing Nuxt site confusion | Clear monorepo README; do not delete Nuxt until A4 decided |
+
+---
+
+## 6. Phased implementation roadmap
+
+Phases are **technical slices**, not calendar estimates. Each phase ends with reviewable artifacts and tests.
+
+### Phase 0 — Alignment (this phase)
+
+- [x] Inspect existing repository (read-only).
+- [x] Publish `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md`, `IMPLEMENTATION_PLAN.md`.
+- [ ] Stakeholder review of ADRs and open questions.
+- [ ] Confirm repo strategy (A1/A4) and security choices (S1–S6).
+
+**Exit criteria:** Written approval (or explicit decision log) on ADRs.
+
+---
+
+### Phase 1 — Foundation scaffold
+
+**Deliverables**
+
+- Monorepo skeleton: `apps/web`, `apps/api`, `packages/shared`, `packages/prisma`.
+- Tooling: ESLint, Prettier, TS strict, CI workflow, Swagger bootstrap.
+- Prisma schema v1 matching approved `DATABASE.md` (tables may be subset if deferred modifiers).
+- Nest health module + config validation.
+- Next.js App Router with `[locale]` and empty route group shells.
+- next-intl wired (`ar`/`en`, RTL/LTR).
+- Env examples for API/web (no secrets).
+
+**Exit criteria:** `pnpm typecheck && pnpm lint` green; empty apps boot locally; migrations apply to empty Supabase/Postgres.
+
+**Non-goals:** Business features, Realtime, R2 uploads.
+
+---
+
+### Phase 2 — Identity, tenancy, platform admin
+
+**Deliverables**
+
+- Auth module: register/invite (as designed), login, refresh, logout, Argon2.
+- Users + restaurant_members + RBAC guards.
+- Super Admin: create restaurant, assign owner, activate/suspend.
+- Subscriptions + feature flag resolution.
+- Audit log for auth and tenant admin actions.
+- Admin/super-admin Next.js auth layouts (protected).
+
+**Exit criteria:** Isolation tests for membership; Swagger docs for auth/platform routes; cannot access admin APIs without role.
+
+---
+
+### Phase 3 — Catalog, tables, QR, media
+
+**Deliverables**
+
+- Categories & products CRUD (i18n JSON fields).
+- Dining tables CRUD.
+- QR mint / rotate / revoke / validate + public redirect route.
+- Order session cookie issuance.
+- R2 presign + confirm media flow.
+- Public menu read API + public menu UI (read-only).
+
+**Exit criteria:** QR validate security tests; public menu renders for active restaurant; cross-tenant catalog tests pass.
+
+---
+
+### Phase 4 — Ordering & restaurant operations
+
+**Deliverables**
+
+- Cart (Zustand) + checkout → create order + items + idempotency.
+- Order status state machine + admin transitions.
+- Offers (basic percent/fixed) if approved for MVP; else stub feature flag off.
+- Admin orders board UI.
+- Customer order status page (polling first acceptable).
+
+**Exit criteria:** E2E QR → order → staff accept; totals correct; isolation tests for orders.
+
+---
+
+### Phase 5 — Realtime & hardening
+
+**Deliverables**
+
+- Realtime outbox (or approved alternative) + token mint endpoint.
+- Admin live updates via Supabase Realtime.
+- Rate limiting, security headers, CSP baseline.
+- Playwright E2E suite in CI (smoke).
+- Performance pass: indexes verified, menu caching strategy.
+
+**Exit criteria:** Staff receive events only for their restaurant; load smoke on order create; security checklist signed off.
+
+---
+
+### Phase 6 — Billing polish, observability, production readiness
+
+**Deliverables**
+
+- Subscription enforcement UX (grace/suspend).
+- Structured logging, request IDs, error tracking (e.g. Sentry).
+- Backups/restore runbook; secret rotation runbook.
+- Privacy policy hooks; PII minimization review.
+- Optional: MFA for owners, CAPTCHA, payment gateway (if approved).
+
+**Exit criteria:** Production checklist complete; staging soak; monitored deploy.
+
+---
+
+## 7. Phase dependency graph
+
+```text
+Phase 0 (docs/approval)
+    → Phase 1 (scaffold)
+        → Phase 2 (auth/tenancy)
+            → Phase 3 (catalog/QR/media)
+                → Phase 4 (orders)
+                    → Phase 5 (realtime/hardening)
+                        → Phase 6 (production readiness)
+```
+
+No feature phase starts without Phase 0 approval and Phase 1 foundation.
+
+---
+
+## 8. Suggested MVP scope (for confirmation)
+
+**In MVP**
+
+- Multi-tenant restaurants
+- AR/EN public menu via secure table QR
+- Cart + place order
+- Admin menu/tables/QR/orders
+- Super Admin restaurants + subscriptions (manual)
+- Realtime order notifications
+- R2 product images
+
+**Out of MVP (unless you prioritize)**
+
+- Customer accounts / loyalty
+- Online payments
+- Product modifiers / combo builders
+- Kitchen printer integrations
+- Multi-branch organizations
+- Mobile native apps
+- Advanced analytics
+
+---
+
+## 9. Immediate next step after your review
+
+1. You confirm or amend ADRs and open questions (listed in `ARCHITECTURE.md` §14–15 and `SECURITY.md` §12).
+2. On approval, Phase 1 scaffold begins **without** deleting the existing Nuxt marketing app (unless you choose A4-c explicitly).
+3. Subsequent phases land as separate PRs with tests.
+
+---
+
+## Related documents
+
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+- [`DATABASE.md`](./DATABASE.md)
+- [`SECURITY.md`](./SECURITY.md)
