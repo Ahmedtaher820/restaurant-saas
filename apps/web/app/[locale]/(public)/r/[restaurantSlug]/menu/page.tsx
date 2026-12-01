@@ -1,5 +1,10 @@
 import { setRequestLocale } from 'next-intl/server';
 
+import { PublicMenuExperience } from '@/features/public/public-menu-experience';
+
+/**
+ * Restaurant-specific public menu URL.
+ */
 export default async function RestaurantMenuPage({
   params,
 }: {
@@ -7,12 +12,5 @@ export default async function RestaurantMenuPage({
 }) {
   const { locale, restaurantSlug } = await params;
   setRequestLocale(locale);
-
-  return (
-    <div className="panel stack">
-      <h1>Menu</h1>
-      <p className="muted">Restaurant: {restaurantSlug}</p>
-      <p className="muted">Public menu data arrives in Phase 3.</p>
-    </div>
-  );
+  return <PublicMenuExperience restaurantSlug={restaurantSlug} />;
 }

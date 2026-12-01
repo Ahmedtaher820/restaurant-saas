@@ -1,20 +1,52 @@
-import { create } from 'zustand';
+'use client';
 
-interface SessionState {
-  /** Mirror of server order-session claims for client UX only. */
+import type { QrValidateResponse } from '@restaurant-saas/shared';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface CustomerSessionState {
   restaurantId: string | null;
+  restaurantSlug: string | null;
   tableId: string | null;
-  setSession: (input: { restaurantId: string; tableId: string }) => void;
+  tableCode: string | null;
+  qrTokenId: string | null;
+  /**
+   * Populates table context only from a successful server QR validate response.
+   * Never call this with URL/query table ids alone.
+   */
+  setFromQrValidate: (payload: QrValidateResponse) => void;
   clearSession: () => void;
 }
 
 /**
- * Non-authoritative mirror of the customer order session.
- * The httpOnly cookie remains the source of truth (Phase 3+).
+ * Client mirror of QR-validated table context for UX.
+ * Authoritative binding still lives on the server via the opaque QR token.
  */
-export const useSessionStore = create<SessionState>((set) => ({
-  restaurantId: null,
-  tableId: null,
-  setSession: ({ restaurantId, tableId }) => set({ restaurantId, tableId }),
-  clearSession: () => set({ restaurantId: null, tableId: null }),
-}));
+export const useSessionStore = create<CustomerSessionState>()(
+  persist(
+    (set) => ({
+      restaurantId: null,
+      restaurantSlug: null,
+      tableId: null,
+      tableCode: null,
+      qrTokenId: null,
+      setFromQrValidate: (payload) =>
+        set({
+          restaurantId: payload.restaurantId,
+          restaurantSlug: payload.restaurantSlug,
+          tableId: payload.tableId,
+          tableCode: payload.tableCode,
+          qrTokenId: payload.qrTokenId,
+        }),
+      clearSession: () =>
+        set({
+          restaurantId: null,
+          restaurantSlug: null,
+          tableId: null,
+          tableCode: null,
+          qrTokenId: null,
+        }),
+    }),
+    { name: 'customer-qr-session' },
+  ),
+);

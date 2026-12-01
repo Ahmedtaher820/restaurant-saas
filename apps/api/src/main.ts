@@ -45,6 +45,7 @@ async function bootstrap(): Promise<void> {
       .addTag('admin-menu')
       .addTag('admin-tables')
       .addTag('public-qr')
+      .addTag('public-menu')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

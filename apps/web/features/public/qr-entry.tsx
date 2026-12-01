@@ -8,17 +8,21 @@ import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
 import { useRouter } from '@/i18n/navigation';
 import { validateQrToken } from '@/lib/tables-api';
+import { useCartStore } from '@/stores/cart-store';
+import { useSessionStore } from '@/stores/session-store';
 
 interface QrEntryProps {
   token: string;
 }
 
 /**
- * Validates a scanned QR token and routes into the restaurant menu context.
+ * Validates a scanned QR token, stores server-bound table context, then opens the menu.
  */
 export function QrEntry({ token }: QrEntryProps) {
   const t = useTranslations('QrEntryPage');
   const router = useRouter();
+  const setFromQrValidate = useSessionStore((state) => state.setFromQrValidate);
+  const ensureRestaurant = useCartStore((state) => state.ensureRestaurant);
 
   const validateQuery = useQuery({
     queryKey: ['public', 'qr', token],
@@ -30,14 +34,10 @@ export function QrEntry({ token }: QrEntryProps) {
     if (!validateQuery.data) {
       return;
     }
-    const params = new URLSearchParams({
-      table: validateQuery.data.tableCode,
-      qr: validateQuery.data.qrTokenId,
-    });
-    router.replace(
-      `/r/${validateQuery.data.restaurantSlug}/menu?${params.toString()}`,
-    );
-  }, [router, validateQuery.data]);
+    setFromQrValidate(validateQuery.data);
+    ensureRestaurant(validateQuery.data.restaurantId);
+    router.replace(`/r/${validateQuery.data.restaurantSlug}/menu`);
+  }, [ensureRestaurant, router, setFromQrValidate, validateQuery.data]);
 
   if (validateQuery.isLoading) {
     return <LoadingState label={t('validating')} />;

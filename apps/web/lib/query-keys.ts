@@ -10,4 +10,5 @@ export const queryKeys = {
   products: (categoryId?: string | null) =>
     ['admin', 'products', categoryId ?? 'all'] as const,
   tables: ['admin', 'tables'] as const,
+  publicMenu: (slug: string) => ['public', 'menu', slug] as const,
 };

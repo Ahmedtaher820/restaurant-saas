@@ -198,5 +198,24 @@
     "validating": "جاري التحقق من QR…",
     "redirecting": "جاري الانتقال إلى القائمة…",
     "invalid": "رمز QR غير صالح أو لم يعد نشطاً."
+  },
+  "PublicMenu": {
+    "loading": "جاري تحميل القائمة…",
+    "categories": "التصنيفات",
+    "emptyMenu": "لا توجد أصناف متاحة حالياً.",
+    "diningAt": "طاولة {code}",
+    "scanHint": "امسح QR الطاولة لربط جلستك بالطاولة.",
+    "cart": "السلة",
+    "cartTitle": "سلتك",
+    "cartEmpty": "سلتك فارغة.",
+    "tableLabel": "طاولة {code}",
+    "browseOnly": "تصفح بدون QR طاولة موثّق.",
+    "total": "الإجمالي",
+    "noCheckoutYet": "إرسال الطلب في المرحلة التالية — الأسعار من الخادم.",
+    "clearCart": "تفريغ السلة",
+    "remove": "إزالة",
+    "addToCart": "أضف إلى السلة",
+    "quantity": "الكمية",
+    "close": "إغلاق"
   }
 }

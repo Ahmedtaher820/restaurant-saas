@@ -198,5 +198,24 @@
     "validating": "Validating QR…",
     "redirecting": "Taking you to the menu…",
     "invalid": "This QR code is invalid or no longer active."
+  },
+  "PublicMenu": {
+    "loading": "Loading menu…",
+    "categories": "Categories",
+    "emptyMenu": "This restaurant has no available items yet.",
+    "diningAt": "Table {code}",
+    "scanHint": "Scan a table QR to attach your table context.",
+    "cart": "Cart",
+    "cartTitle": "Your cart",
+    "cartEmpty": "Your cart is empty.",
+    "tableLabel": "Table {code}",
+    "browseOnly": "Browsing without a validated table QR.",
+    "total": "Total",
+    "noCheckoutYet": "Checkout arrives in the next phase — prices shown are from the server menu.",
+    "clearCart": "Clear cart",
+    "remove": "Remove",
+    "addToCart": "Add to cart",
+    "quantity": "Quantity",
+    "close": "Close"
   }
 }

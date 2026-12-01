@@ -281,14 +281,19 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 6b — Public menu & order session (next)
+### Phase 7 — Public customer menu & shopping cart
 
 **Deliverables**
 
-- Order session cookie issuance after QR validate.
-- Public menu read API + public menu UI (read-only).
+- [x] Public menu read API by restaurant slug (active categories + available products only).
+- [x] QR validate → client session (Zustand) for table UX; never trust client table ids.
+- [x] Public menu UI: branding, sticky categories, smooth scroll, active tracking.
+- [x] Product details sheet + Zustand cart (productId + qty only; prices from catalog).
+- [x] Arabic RTL / English LTR, mobile-first.
+- [x] Automated public-menu e2e + cart pricing unit tests + Postman examples.
+- [ ] Order session cookie + final order submission (next phase).
 
-**Exit criteria:** Public menu renders for active restaurant; cross-tenant catalog tests pass.
+**Exit criteria:** Public menu renders for active restaurant; cart totals derived from server prices; no checkout yet.
 
 ---
 

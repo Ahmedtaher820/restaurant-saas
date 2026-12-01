@@ -5,12 +5,16 @@ import {
 } from '@nestjs/common';
 import { MediaPurpose, Prisma } from '@restaurant-saas/prisma';
 import {
+  DEFAULT_BRANDING,
+  brandingSettingsSchema,
+  minorToAed,
   resolvePriceMinor,
   type AttachProductImageInput,
   type CategoryDto,
   type CreateCategoryInput,
   type CreateProductInput,
   type ProductDto,
+  type PublicRestaurantMenuDto,
   type ReorderCategoriesInput,
   type UpdateCategoryInput,
   type UpdateProductInput,
@@ -30,6 +34,80 @@ const productInclude = {
 @Injectable()
 export class MenuService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Public customer menu for an active restaurant slug.
+   * Returns only active categories and available products with server prices.
+   */
+  async getPublicMenuBySlug(slug: string): Promise<PublicRestaurantMenuDto> {
+    const restaurant = await this.prisma.restaurant.findFirst({
+      where: { slug, deletedAt: null, isActive: true },
+      include: {
+        logoAsset: { select: { publicUrl: true } },
+        coverAsset: { select: { publicUrl: true } },
+      },
+    });
+    if (!restaurant) {
+      throw new NotFoundException({
+        code: 'RESTAURANT_NOT_FOUND',
+        message: 'Restaurant not found',
+      });
+    }
+
+    const categories = await this.prisma.category.findMany({
+      where: { restaurantId: restaurant.id, deletedAt: null, isActive: true },
+      include: {
+        products: {
+          where: { deletedAt: null, isAvailable: true },
+          include: productInclude,
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+
+    const settings =
+      restaurant.settings && typeof restaurant.settings === 'object' && !Array.isArray(restaurant.settings)
+        ? (restaurant.settings as Record<string, unknown>)
+        : {};
+    const branding = brandingSettingsSchema
+      .catch(DEFAULT_BRANDING)
+      .parse(settings.branding);
+
+    return {
+      restaurantId: restaurant.id,
+      slug: restaurant.slug,
+      nameI18n: restaurant.nameI18n as PublicRestaurantMenuDto['nameI18n'],
+      descriptionI18n:
+        (restaurant.descriptionI18n as PublicRestaurantMenuDto['descriptionI18n']) ?? null,
+      defaultLocale: restaurant.defaultLocale as 'ar' | 'en',
+      currency: restaurant.currency,
+      logoUrl: restaurant.logoAsset?.publicUrl ?? null,
+      coverUrl: restaurant.coverAsset?.publicUrl ?? null,
+      branding,
+      categories: categories.map((category) => ({
+        id: category.id,
+        nameI18n: category.nameI18n as PublicRestaurantMenuDto['categories'][number]['nameI18n'],
+        descriptionI18n:
+          (category.descriptionI18n as PublicRestaurantMenuDto['categories'][number]['descriptionI18n']) ??
+          null,
+        sortOrder: category.sortOrder,
+        products: category.products.map((product) => ({
+          id: product.id,
+          categoryId: product.categoryId,
+          nameI18n: product.nameI18n as PublicRestaurantMenuDto['categories'][number]['products'][number]['nameI18n'],
+          descriptionI18n:
+            (product.descriptionI18n as PublicRestaurantMenuDto['categories'][number]['products'][number]['descriptionI18n']) ??
+            null,
+          priceMinor: product.priceMinor,
+          priceAed: minorToAed(product.priceMinor),
+          currency: 'AED' as const,
+          imageUrl: product.imageAsset?.publicUrl ?? null,
+          sortOrder: product.sortOrder,
+        })),
+      })),
+    };
+  }
 
   /**
    * Lists categories for a restaurant (non-deleted), ordered by sortOrder.

@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Public Menu (Phase 7)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Public customer menu by restaurant slug. Prices are server-authored. No auth required. baseUrl=http://localhost:3001/api/v1"
+  },
+  "variable": [
+    { "key": "restaurantSlug", "value": "demo" },
+    { "key": "qrToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Get public menu by slug",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/public/restaurants/{{restaurantSlug}}/menu"
+      }
+    },
+    {
+      "name": "2. Validate QR then open menu",
+      "item": [
+        {
+          "name": "2a. Validate QR token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{qrToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/public/qr/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.restaurantSlug) {",
+                  "  pm.collectionVariables.set('restaurantSlug', json.restaurantSlug);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2b. Public menu for validated restaurant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/restaurants/{{restaurantSlug}}/menu"
+          }
+        }
+      ]
+    }
+  ]
+}
