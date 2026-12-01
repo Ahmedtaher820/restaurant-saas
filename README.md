@@ -1,54 +1,115 @@
-# Mashawirk / مشاويرك
+# Restaurant SaaS (QR Ordering)
 
-Premium bilingual UAE delivery website + PWA.
+Multi-tenant restaurant ordering platform with:
+
+- **Public customer web** (digital menu + QR entry shells)
+- **Restaurant Admin** dashboard shell
+- **Super Admin** platform shell
+
+Phase 1 delivers **foundation and infrastructure only** (no auth / business features yet).
+
+Architecture docs:
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/DATABASE.md`](docs/DATABASE.md)
+- [`docs/SECURITY.md`](docs/SECURITY.md)
+- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
 
 ## Stack
 
-- Nuxt 4 (SSR)
-- Vue 3 + TypeScript
-- Tailwind CSS + scoped SCSS
-- Pinia
-- Nuxt i18n (`ar` default RTL, `en` LTR)
-- Vite PWA
+| Layer | Tech |
+|-------|------|
+| Web | Next.js App Router, React, TypeScript strict, TanStack Query, Zustand, next-intl |
+| API | NestJS, TypeScript strict, Swagger |
+| Data | PostgreSQL (Docker Compose or Supabase), Prisma |
+| Monorepo | pnpm workspaces + Turborepo |
 
-## Conventions
+## Repository layout
 
-See [`docs/CURSOR_PROJECT_BRIEF.md`](docs/CURSOR_PROJECT_BRIEF.md) for the full agent/project brief (components regions, interfaces, SEO, WhatsApp-first, PWA wiring).
-
-## Run locally
-
-```bash
-npm install
-npm run dev -- --host 127.0.0.1 --port 4317
+```text
+apps/web          Next.js frontend
+apps/api          NestJS backend
+packages/shared   Shared Zod schemas / enums
+packages/prisma   Prisma schema + generated client
+packages/tsconfig Shared TS configs
+packages/eslint-config Shared ESLint flat configs
+legacy/mashawirk-marketing  Preserved Nuxt marketing site (untouched runtime)
+docs/             Architecture documents
 ```
 
-Open `http://127.0.0.1:4317`
+## Prerequisites
 
-## Useful env vars
+- Node.js **22+**
+- pnpm **10+**
+- Docker (recommended) **or** a local PostgreSQL 16 instance
+
+## Quick start
+
+### 1. Install dependencies
 
 ```bash
-NUXT_PUBLIC_SITE_URL=https://www.mashawirk.com
-NUXT_PUBLIC_WHATSAPP_PHONE=971544313696
-NUXT_PUBLIC_CONTACT_PHONE_DISPLAY="+971 54 431 3696"
+pnpm install
 ```
 
-## Agent prompt
+### 2. Configure environment
 
-Paste-ready kickoff prompt (Arabic + rules): [`docs/READY_PROMPT.md`](docs/READY_PROMPT.md)
+```bash
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+```
 
-## Deploy to your domain
+Default local DB URL:
 
-See [`docs/DEPLOY_DOMAIN.md`](docs/DEPLOY_DOMAIN.md) for SEO files, env vars, sitemap/robots, and Search Console steps.
+```text
+postgresql://restaurant:restaurant@localhost:5432/restaurant_saas?schema=public
+```
 
-## Performance notes
+### 3. Start PostgreSQL
 
-- Images ship as **static WebP** under `public/images/` (no IPX)
-- Below-fold sections use **Lazy\*** components + `hydrate-on-visible` / `hydrate-on-idle`
-- Hero image is eager + preload (LCP); coverage cards use tiny `*-card.webp` with `loading="lazy"`
-- Key routes are prerendered; speculative modulepreload/prefetch hints are stripped for mobile PSI
+**Docker Compose (recommended):**
 
-## Scripts
+```bash
+docker compose up -d
+```
 
-- `npm run dev` — development server
-- `npm run build` — production build
-- `npm run preview` — preview production build
+**Local Postgres alternative:** create role/database matching `.env.example`.
+
+### 4. Generate Prisma client + migrate
+
+```bash
+pnpm db:generate
+pnpm db:migrate
+```
+
+For the first migration name, use `init` when Prisma prompts.
+
+### 5. Run apps
+
+```bash
+# both (API :3001, Web :3000)
+pnpm dev
+
+# or separately
+pnpm dev:api
+pnpm dev:web
+```
+
+- Web: http://localhost:3000/ar  
+- API health: http://localhost:3001/api/v1/health  
+- Swagger: http://localhost:3001/api/docs  
+
+## Quality commands
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+## Notes
+
+- Arabic (`ar`, RTL) is the default locale; English (`en`, LTR) is also wired.
+- The previous Mashawirk Nuxt marketing site lives under `legacy/mashawirk-marketing` and is not part of the Turborepo pipeline.
+- Authentication, QR validation, ordering, and Realtime arrive in later phases.

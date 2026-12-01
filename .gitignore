@@ -1,24 +1,42 @@
-# Nuxt dev/build outputs
+# Dependencies
+node_modules
+.pnpm-store
+
+# Builds
+dist
+build
+.next
+.turbo
+out
+coverage
+
+# Nuxt legacy
 .output
 .data
 .nuxt
 .nitro
 .cache
-dist
 
-# Node dependencies
-node_modules
-
-# Logs
-logs
-*.log
-
-# Misc
-.DS_Store
-.fleet
-.idea
-
-# Local env files
+# Env / secrets
 .env
 .env.*
 !.env.example
+!**/.env.example
+
+# Logs / OS
+logs
+*.log
+.DS_Store
+.fleet
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Prisma generated client
+packages/prisma/src/generated
+
+# Test
+*.lcov
+
+# Misc
+*.tsbuildinfo

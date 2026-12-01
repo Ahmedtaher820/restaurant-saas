@@ -1,0 +1,20 @@
+{
+  "HomePage": {
+    "brand": "Restaurant SaaS",
+    "title": "QR ordering foundation",
+    "description": "Phase 1 infrastructure is online. Authentication and business features arrive in later phases.",
+    "apiStatus": "API status",
+    "loading": "Checking API…",
+    "error": "Unable to reach the API",
+    "adminLink": "Restaurant admin (placeholder)",
+    "platformLink": "Super admin (placeholder)"
+  },
+  "AdminShell": {
+    "title": "Restaurant Admin",
+    "placeholder": "Admin dashboard shell — auth arrives in Phase 2."
+  },
+  "PlatformShell": {
+    "title": "Super Admin",
+    "placeholder": "Platform dashboard shell — auth arrives in Phase 2."
+  }
+}

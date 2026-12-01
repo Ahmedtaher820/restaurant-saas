@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+  --bg: #f7f4ef;
+  --ink: #172033;
+  --muted: #5b6475;
+  --accent: #0f6a5a;
+  --panel: #ffffffcc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at top left, #d9efe8 0%, transparent 40%),
+    linear-gradient(160deg, #f7f4ef 0%, #e8eef2 100%);
+  color: var(--ink);
+}
+
+body {
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+main {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 4rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #d7dde6;
+  border-radius: 18px;
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.brand {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}

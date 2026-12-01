@@ -21,14 +21,7 @@
 
 ### 1.2 Implication for this initiative
 
-The current repository is **not** the Restaurant SaaS application described in the requirements. It is a separate marketing product.
-
-**Assumption A1 (needs confirmation):** This architecture documents a **new greenfield monorepo** that will either:
-
-1. Replace the current Nuxt app in this Git repository over time, or  
-2. Live in a **new repository** dedicated to the Restaurant SaaS.
-
-Until confirmed, all paths below assume option (1) with a temporary coexistence strategy (see §12). Existing Nuxt files must **not** be deleted or modified as part of this architecture phase.
+The repository previously contained a Nuxt marketing product. **Phase 1** established a greenfield monorepo in this same Git repository and preserved the Nuxt app under `legacy/mashawirk-marketing/` (not deleted).
 
 ---
 
@@ -355,15 +348,7 @@ Public URLs via R2 custom domain or Cloudflare CDN; never expose write credentia
 
 ## 12. Coexistence with existing Nuxt marketing site
 
-**Assumption A4 (needs confirmation):**
-
-| Option | Description |
-|--------|-------------|
-| **A4-a** | New monorepo folders (`apps/*`, `packages/*`) added alongside current Nuxt root; Nuxt remains until cutover |
-| **A4-b** | New dedicated Git repository; this repo stays marketing-only |
-| **A4-c** | Full replacement: Nuxt removed after SaaS MVP (destructive — not in this phase) |
-
-This phase assumes **A4-a** documentation-only; no scaffold yet.
+**Decision (Phase 1):** Keep the Nuxt marketing site under `legacy/mashawirk-marketing/`. The Restaurant SaaS monorepo owns the repository root (`apps/*`, `packages/*`).
 
 ---
 

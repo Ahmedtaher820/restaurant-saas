@@ -1,0 +1,443 @@
+// Phase 1 schema — aligned with docs/DATABASE.md (MVP subset without modifiers).
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  PLATFORM_SUPPORT
+  RESTAURANT_OWNER
+  RESTAURANT_MANAGER
+  RESTAURANT_STAFF
+}
+
+enum MemberRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum BillingPeriod {
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELED
+}
+
+enum MediaPurpose {
+  PRODUCT
+  LOGO
+  CATEGORY
+  OTHER
+}
+
+enum QrTokenStatus {
+  ACTIVE
+  ROTATED
+  REVOKED
+  EXPIRED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED_MINOR
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY
+  SERVED
+  CANCELED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String?   @map("password_hash")
+  fullName     String    @map("full_name")
+  role         UserRole
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships         RestaurantMember[]
+  mediaAssets         MediaAsset[]       @relation("MediaCreatedBy")
+  qrTokensCreated     QrToken[]          @relation("QrCreatedBy")
+  orderStatusEvents   OrderStatusEvent[]
+  auditLogs           AuditLog[]
+
+  @@map("users")
+}
+
+model Restaurant {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            String    @unique
+  nameI18n        Json      @map("name_i18n")
+  descriptionI18n Json?     @map("description_i18n")
+  logoAssetId     String?   @map("logo_asset_id") @db.Uuid
+  timezone        String
+  defaultLocale   String    @default("ar") @map("default_locale")
+  currency        String    @db.Char(3)
+  isActive        Boolean   @default(true) @map("is_active")
+  settings        Json      @default("{}")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  members            RestaurantMember[]
+  subscription       Subscription?
+  featureOverrides   RestaurantFeatureOverride[]
+  categories         Category[]
+  products           Product[]
+  mediaAssets        MediaAsset[]
+  diningTables       DiningTable[]
+  qrTokens           QrToken[]
+  offers             Offer[]
+  orders             Order[]
+  orderItems         OrderItem[]
+  orderStatusEvents  OrderStatusEvent[]
+  auditLogs          AuditLog[]
+  idempotencyKeys    IdempotencyKey[]
+
+  @@map("restaurants")
+}
+
+model RestaurantMember {
+  id           String     @id @default(uuid()) @db.Uuid
+  restaurantId String     @map("restaurant_id") @db.Uuid
+  userId       String     @map("user_id") @db.Uuid
+  memberRole   MemberRole @map("member_role")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, userId])
+  @@index([userId])
+  @@map("restaurant_members")
+}
+
+model SubscriptionPlan {
+  id            String        @id @default(uuid()) @db.Uuid
+  code          String        @unique
+  nameI18n      Json          @map("name_i18n")
+  priceMinor    Int           @map("price_minor")
+  currency      String        @db.Char(3)
+  billingPeriod BillingPeriod @map("billing_period")
+  isActive      Boolean       @default(true) @map("is_active")
+  limits        Json          @default("{}")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subscriptions Subscription[]
+  planFeatures  PlanFeature[]
+
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id           String             @id @default(uuid()) @db.Uuid
+  restaurantId String             @unique @map("restaurant_id") @db.Uuid
+  planId       String             @map("plan_id") @db.Uuid
+  status       SubscriptionStatus
+  startsAt     DateTime           @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime?          @map("ends_at") @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  restaurant Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  plan       SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  @@map("subscriptions")
+}
+
+model FeatureDefinition {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique
+  description    String
+  defaultEnabled Boolean  @default(false) @map("default_enabled")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  planFeatures PlanFeature[]
+  overrides    RestaurantFeatureOverride[]
+
+  @@map("feature_definitions")
+}
+
+model PlanFeature {
+  planId    String  @map("plan_id") @db.Uuid
+  featureId String  @map("feature_id") @db.Uuid
+  enabled   Boolean @default(true)
+
+  plan    SubscriptionPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  feature FeatureDefinition @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@id([planId, featureId])
+  @@map("plan_features")
+}
+
+model RestaurantFeatureOverride {
+  restaurantId String  @map("restaurant_id") @db.Uuid
+  featureId    String  @map("feature_id") @db.Uuid
+  enabled      Boolean
+
+  restaurant Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  feature    FeatureDefinition @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@id([restaurantId, featureId])
+  @@map("restaurant_feature_overrides")
+}
+
+model Category {
+  id              String    @id @default(uuid()) @db.Uuid
+  restaurantId    String    @map("restaurant_id") @db.Uuid
+  nameI18n        Json      @map("name_i18n")
+  descriptionI18n Json?     @map("description_i18n")
+  sortOrder       Int       @default(0) @map("sort_order")
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  products   Product[]
+
+  @@index([restaurantId, sortOrder])
+  @@map("categories")
+}
+
+model Product {
+  id              String    @id @default(uuid()) @db.Uuid
+  restaurantId    String    @map("restaurant_id") @db.Uuid
+  categoryId      String    @map("category_id") @db.Uuid
+  nameI18n        Json      @map("name_i18n")
+  descriptionI18n Json?     @map("description_i18n")
+  priceMinor      Int       @map("price_minor")
+  imageAssetId    String?   @map("image_asset_id") @db.Uuid
+  isAvailable     Boolean   @default(true) @map("is_available")
+  sortOrder       Int       @default(0) @map("sort_order")
+  allergens       Json?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   Category    @relation(fields: [categoryId], references: [id])
+  imageAsset MediaAsset? @relation(fields: [imageAssetId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([restaurantId, categoryId, sortOrder])
+  @@map("products")
+}
+
+model MediaAsset {
+  id           String       @id @default(uuid()) @db.Uuid
+  restaurantId String?      @map("restaurant_id") @db.Uuid
+  objectKey    String       @map("object_key")
+  publicUrl    String       @map("public_url")
+  mimeType     String       @map("mime_type")
+  byteSize     Int          @map("byte_size")
+  purpose      MediaPurpose
+  createdById  String       @map("created_by") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createdBy  User        @relation("MediaCreatedBy", fields: [createdById], references: [id])
+  products   Product[]
+
+  @@index([restaurantId])
+  @@map("media_assets")
+}
+
+model DiningTable {
+  id           String    @id @default(uuid()) @db.Uuid
+  restaurantId String    @map("restaurant_id") @db.Uuid
+  code         String
+  nameI18n     Json?     @map("name_i18n")
+  seats        Int?
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  qrTokens   QrToken[]
+  orders     Order[]
+
+  @@unique([restaurantId, code])
+  @@map("dining_tables")
+}
+
+model QrToken {
+  id            String        @id @default(uuid()) @db.Uuid
+  restaurantId  String        @map("restaurant_id") @db.Uuid
+  tableId       String        @map("table_id") @db.Uuid
+  tokenHash     String        @unique @map("token_hash")
+  status        QrTokenStatus @default(ACTIVE)
+  expiresAt     DateTime?     @map("expires_at") @db.Timestamptz(6)
+  rotatedFromId String?       @map("rotated_from_id") @db.Uuid
+  lastUsedAt    DateTime?     @map("last_used_at") @db.Timestamptz(6)
+  useCount      Int           @default(0) @map("use_count")
+  createdById   String        @map("created_by") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table       DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  createdBy   User        @relation("QrCreatedBy", fields: [createdById], references: [id])
+  rotatedFrom QrToken?    @relation("QrRotation", fields: [rotatedFromId], references: [id])
+  rotations   QrToken[]   @relation("QrRotation")
+  orders      Order[]
+
+  @@index([restaurantId, tableId, status])
+  @@map("qr_tokens")
+}
+
+model Offer {
+  id              String       @id @default(uuid()) @db.Uuid
+  restaurantId    String       @map("restaurant_id") @db.Uuid
+  titleI18n       Json         @map("title_i18n")
+  descriptionI18n Json?        @map("description_i18n")
+  discountType    DiscountType @map("discount_type")
+  discountValue   Int          @map("discount_value")
+  startsAt        DateTime     @map("starts_at") @db.Timestamptz(6)
+  endsAt          DateTime?    @map("ends_at") @db.Timestamptz(6)
+  isActive        Boolean      @default(true) @map("is_active")
+  minOrderMinor   Int?         @map("min_order_minor")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?    @map("deleted_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orders     Order[]
+
+  @@index([restaurantId, isActive])
+  @@map("offers")
+}
+
+model Order {
+  id             String      @id @default(uuid()) @db.Uuid
+  restaurantId   String      @map("restaurant_id") @db.Uuid
+  tableId        String      @map("table_id") @db.Uuid
+  qrTokenId      String      @map("qr_token_id") @db.Uuid
+  publicCode     String      @map("public_code")
+  status         OrderStatus @default(PENDING)
+  customerName   String?     @map("customer_name")
+  customerPhone  String?     @map("customer_phone")
+  notes          String?
+  currency       String      @db.Char(3)
+  subtotalMinor  Int         @map("subtotal_minor")
+  discountMinor  Int         @default(0) @map("discount_minor")
+  totalMinor     Int         @map("total_minor")
+  offerId        String?     @map("offer_id") @db.Uuid
+  placedAt       DateTime    @default(now()) @map("placed_at") @db.Timestamptz(6)
+  acceptedAt     DateTime?   @map("accepted_at") @db.Timestamptz(6)
+  readyAt        DateTime?   @map("ready_at") @db.Timestamptz(6)
+  servedAt       DateTime?   @map("served_at") @db.Timestamptz(6)
+  canceledAt     DateTime?   @map("canceled_at") @db.Timestamptz(6)
+  cancelReason   String?     @map("cancel_reason")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  restaurant Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table      DiningTable        @relation(fields: [tableId], references: [id])
+  qrToken    QrToken            @relation(fields: [qrTokenId], references: [id])
+  offer      Offer?             @relation(fields: [offerId], references: [id])
+  items      OrderItem[]
+  events     OrderStatusEvent[]
+
+  @@unique([restaurantId, publicCode])
+  @@index([restaurantId, status, placedAt(sort: Desc)])
+  @@index([tableId, placedAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  orderId           String   @map("order_id") @db.Uuid
+  restaurantId      String   @map("restaurant_id") @db.Uuid
+  productId         String?  @map("product_id") @db.Uuid
+  nameSnapshotI18n  Json     @map("name_snapshot_i18n")
+  unitPriceMinor    Int      @map("unit_price_minor")
+  quantity          Int
+  lineTotalMinor    Int      @map("line_total_minor")
+  notes             String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  product    Product?   @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([restaurantId])
+  @@map("order_items")
+}
+
+model OrderStatusEvent {
+  id          String       @id @default(uuid()) @db.Uuid
+  orderId     String       @map("order_id") @db.Uuid
+  restaurantId String      @map("restaurant_id") @db.Uuid
+  fromStatus  OrderStatus? @map("from_status")
+  toStatus    OrderStatus  @map("to_status")
+  actorUserId String?      @map("actor_user_id") @db.Uuid
+  note        String?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  actorUser  User?      @relation(fields: [actorUserId], references: [id])
+
+  @@index([orderId, createdAt])
+  @@index([restaurantId])
+  @@map("order_status_events")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  restaurantId String?  @map("restaurant_id") @db.Uuid
+  actorUserId  String   @map("actor_user_id") @db.Uuid
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id") @db.Uuid
+  meta         Json     @default("{}")
+  ip           String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  actorUser  User        @relation(fields: [actorUserId], references: [id])
+
+  @@index([restaurantId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model IdempotencyKey {
+  id           String   @id @default(uuid()) @db.Uuid
+  restaurantId String   @map("restaurant_id") @db.Uuid
+  key          String
+  requestHash  String   @map("request_hash")
+  responseBody Json     @map("response_body")
+  statusCode   Int      @map("status_code")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, key])
+  @@map("idempotency_keys")
+}

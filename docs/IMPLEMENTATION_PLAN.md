@@ -170,12 +170,12 @@ CI gate: **lint + typecheck + unit tests** must pass before merge.
 
 Phases are **technical slices**, not calendar estimates. Each phase ends with reviewable artifacts and tests.
 
-### Phase 0 — Alignment (this phase)
+### Phase 0 — Alignment
 
 - [x] Inspect existing repository (read-only).
 - [x] Publish `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md`, `IMPLEMENTATION_PLAN.md`.
-- [ ] Stakeholder review of ADRs and open questions.
-- [ ] Confirm repo strategy (A1/A4) and security choices (S1–S6).
+- [x] Stakeholder review of ADRs and open questions (approved to start Phase 1).
+- [x] Repo strategy: monorepo in this repository; Nuxt marketing preserved under `legacy/`.
 
 **Exit criteria:** Written approval (or explicit decision log) on ADRs.
 
@@ -185,13 +185,15 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 **Deliverables**
 
-- Monorepo skeleton: `apps/web`, `apps/api`, `packages/shared`, `packages/prisma`.
-- Tooling: ESLint, Prettier, TS strict, CI workflow, Swagger bootstrap.
-- Prisma schema v1 matching approved `DATABASE.md` (tables may be subset if deferred modifiers).
-- Nest health module + config validation.
-- Next.js App Router with `[locale]` and empty route group shells.
-- next-intl wired (`ar`/`en`, RTL/LTR).
-- Env examples for API/web (no secrets).
+- [x] Monorepo skeleton: `apps/web`, `apps/api`, `packages/shared`, `packages/prisma`.
+- [x] Tooling: ESLint, Prettier, TS strict, CI workflow, Swagger bootstrap.
+- [x] Prisma schema v1 matching approved `DATABASE.md` (modifiers deferred).
+- [x] Nest health module + config validation.
+- [x] Next.js App Router with `[locale]` and empty route group shells.
+- [x] next-intl wired (`ar`/`en`, RTL/LTR).
+- [x] Env examples for API/web (no secrets).
+- [x] Docker Compose Postgres + local migrate path.
+- [x] Vitest unit tests for shared/api/web foundation pieces.
 
 **Exit criteria:** `pnpm typecheck && pnpm lint` green; empty apps boot locally; migrations apply to empty Supabase/Postgres.
 
