@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 // Ensure `.env` is available before Nest module factories evaluate.
 // Override polluted shell vars (e.g. AUTH_COOKIE_PATH_PREFIX=/api/v1 from e2e)
-// so local `apps/api/.env` / BFF defaults win in development.
+// so local `backend/.env` / BFF defaults win in development.
 loadDotenv({
   override: process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test',
 });

@@ -31,11 +31,12 @@ git pull
 
 ```bash
 cp .env.example .env
-cp apps/api/.env.example apps/api/.env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 cp packages/prisma/.env.example packages/prisma/.env
 ```
 
-تأكد إن `AUTH_COOKIE_PATH_PREFIX=/backend` في `apps/api/.env` (مهم للـ web BFF).
+تأكد إن `AUTH_COOKIE_PATH_PREFIX=/backend` في `backend/.env` (مهم للـ web BFF).
 
 ## 4) تثبيت وتشغيل قاعدة البيانات
 
@@ -82,7 +83,7 @@ pnpm dev
 
 1. شغّل اللابتوب على نفس شبكة الواي فاي بتاعة المكان (أو hotspot من موبايلك).
 2. اعرف IP الجهاز: مثلاً `ipconfig` / `ifconfig` → مثل `192.168.1.20`.
-3. في `.env` و `apps/api/.env` خلّي:
+3. في `.env` و `backend/.env` خلّي:
    - `CORS_ORIGINS=http://192.168.1.20:3000`
    - `PUBLIC_APP_URL=http://192.168.1.20:3000`
    - `MEDIA_PUBLIC_BASE_URL=http://192.168.1.20:3001/api/v1`

@@ -18,7 +18,7 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  apps/api:
+  backend:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1182.0
@@ -61,10 +61,10 @@ importers:
         version: 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.12)(@nestjs/platform-socket.io@11.2.12)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@restaurant-saas/prisma':
         specifier: workspace:*
-        version: link:../../packages/prisma
+        version: link:../packages/prisma
       '@restaurant-saas/shared':
         specifier: workspace:*
-        version: link:../../packages/shared
+        version: link:../packages/shared
       argon2:
         specifier: ^0.45.2
         version: 0.45.2
@@ -113,10 +113,10 @@ importers:
         version: 11.2.12(@nestjs/common@11.2.12(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.12)(@nestjs/platform-express@11.2.12)
       '@restaurant-saas/eslint-config':
         specifier: workspace:*
-        version: link:../../packages/eslint-config
+        version: link:../packages/eslint-config
       '@restaurant-saas/tsconfig':
         specifier: workspace:*
-        version: link:../../packages/tsconfig
+        version: link:../packages/tsconfig
       '@swc/core':
         specifier: ^1.16.22
         version: 1.16.22(@swc/helpers@0.5.23)
@@ -157,11 +157,11 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)
 
-  apps/web:
+  frontend:
     dependencies:
       '@restaurant-saas/shared':
         specifier: workspace:*
-        version: link:../../packages/shared
+        version: link:../packages/shared
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -192,10 +192,10 @@ importers:
     devDependencies:
       '@restaurant-saas/eslint-config':
         specifier: workspace:*
-        version: link:../../packages/eslint-config
+        version: link:../packages/eslint-config
       '@restaurant-saas/tsconfig':
         specifier: workspace:*
-        version: link:../../packages/tsconfig
+        version: link:../packages/tsconfig
       '@types/node':
         specifier: ^22.19.1
         version: 22.20.7

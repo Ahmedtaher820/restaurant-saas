@@ -30,15 +30,16 @@ Architecture docs:
 ## Repository layout
 
 ```text
-apps/web          Next.js frontend
-apps/api          NestJS backend
+frontend/         Next.js (UI + BFF)
+backend/          NestJS API
 packages/shared   Shared Zod schemas / enums
 packages/prisma   Prisma schema + generated client
 packages/tsconfig Shared TS configs
 packages/eslint-config Shared ESLint flat configs
-legacy/mashawirk-marketing  Preserved Nuxt marketing site (untouched runtime)
 docs/             Architecture & ops documents
 ```
+
+GitHub + Vercel (split / root directories): [`docs/GITHUB_VERCEL.md`](docs/GITHUB_VERCEL.md)
 
 ## Prerequisites
 
@@ -58,8 +59,8 @@ pnpm install
 
 ```bash
 cp .env.example .env
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 ```
 
 Default local DB URL:
@@ -103,7 +104,7 @@ pnpm dev
 - API health: http://localhost:3001/api/v1/health  
 - Swagger: http://localhost:3001/api/docs  
 
-For direct API/Postman cookie paths, set `AUTH_COOKIE_PATH_PREFIX=/api/v1` in `apps/api/.env`.  
+For direct API/Postman cookie paths, set `AUTH_COOKIE_PATH_PREFIX=/api/v1` in `backend/.env`.  
 The web BFF uses `AUTH_COOKIE_PATH_PREFIX=/backend` (default).
 
 ## Quality commands

@@ -28,8 +28,8 @@ pnpm --filter @restaurant-saas/prisma seed
 
 ## Runtime processes
 
-1. **API** — `pnpm --filter @restaurant-saas/api start:prod` (port 3001)
-2. **Web** — `pnpm --filter @restaurant-saas/web start` (port 3000)
+1. **API** — `pnpm --filter @restaurant-saas/backend start:prod` (port 3001)
+2. **Web** — `pnpm --filter @restaurant-saas/frontend start` (port 3000)
 
 Environment highlights:
 

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "cd .. && pnpm --filter @restaurant-saas/shared build && pnpm --filter @restaurant-saas/frontend build",
+  "installCommand": "cd .. && pnpm install --frozen-lockfile",
+  "outputDirectory": ".next"
+}
