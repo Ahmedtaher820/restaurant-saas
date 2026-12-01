@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { AdminShell } from '@/features/admin/admin-shell';
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <main>{children}</main>;
+  return <AdminShell>{children}</AdminShell>;
 }

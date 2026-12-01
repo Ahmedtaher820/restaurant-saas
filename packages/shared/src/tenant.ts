@@ -112,6 +112,10 @@ export const restaurantSchema = z
     currency: z.string().length(3),
     isActive: z.boolean(),
     settings: z.record(z.unknown()),
+    logoAssetId: z.string().uuid().nullable(),
+    coverAssetId: z.string().uuid().nullable(),
+    logoUrl: z.string().url().nullable(),
+    coverUrl: z.string().url().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })

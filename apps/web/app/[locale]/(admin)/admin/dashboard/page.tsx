@@ -1,6 +1,6 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 
-import { LogoutButton } from '@/features/auth/logout-button';
+import { DashboardOverview } from '@/features/admin/dashboard-overview';
 
 export default async function AdminDashboardPage({
   params,
@@ -9,13 +9,5 @@ export default async function AdminDashboardPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('AdminShell');
-
-  return (
-    <div className="panel stack">
-      <h1>{t('title')}</h1>
-      <p className="muted">{t('placeholder')}</p>
-      <LogoutButton />
-    </div>
-  );
+  return <DashboardOverview />;
 }

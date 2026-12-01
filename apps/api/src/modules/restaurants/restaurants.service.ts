@@ -1,16 +1,25 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@restaurant-saas/prisma';
 import {
+  DEFAULT_BRANDING,
   MemberRole,
+  MediaPurpose,
   UserRole,
+  brandingSettingsSchema,
+  localeSettingsSchema,
   type AddRestaurantMemberInput,
+  type AttachRestaurantMediaInput,
   type CreateRestaurantInput,
+  type DashboardOverviewDto,
   type RestaurantDto,
   type RestaurantMemberDto,
+  type UpdateBrandingInput,
+  type UpdateLocaleSettingsInput,
   type UpdateRestaurantInput,
   type UpdateRestaurantMemberInput,
 } from '@restaurant-saas/shared';
@@ -18,7 +27,13 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { PasswordService } from '../auth/password.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
+import type { TenantContext } from '../tenancy/tenant.types';
 import { toRestaurantDto, toRestaurantMemberDto } from './restaurant.mapper';
+
+const restaurantInclude = {
+  logoAsset: { select: { publicUrl: true } },
+  coverAsset: { select: { publicUrl: true } },
+} as const;
 
 /**
  * Restaurant and membership management for platform and tenant admins.
@@ -69,8 +84,12 @@ export class RestaurantsService {
           defaultLocale: input.defaultLocale,
           currency: input.currency,
           isActive: true,
-          settings: {},
+          settings: {
+            branding: DEFAULT_BRANDING,
+            locales: { enabledLocales: ['ar', 'en'] },
+          },
         },
+        include: restaurantInclude,
       });
 
       const owner = await tx.user.create({
@@ -114,6 +133,7 @@ export class RestaurantsService {
   async listRestaurants(): Promise<RestaurantDto[]> {
     const rows = await this.prisma.restaurant.findMany({
       where: { deletedAt: null },
+      include: restaurantInclude,
       orderBy: { createdAt: 'desc' },
     });
     return rows.map(toRestaurantDto);
@@ -126,6 +146,7 @@ export class RestaurantsService {
   async getRestaurantById(restaurantId: string): Promise<RestaurantDto> {
     const row = await this.prisma.restaurant.findFirst({
       where: { id: restaurantId, deletedAt: null },
+      include: restaurantInclude,
     });
     if (!row) {
       throw new NotFoundException({
@@ -177,6 +198,7 @@ export class RestaurantsService {
       const row = await tx.restaurant.update({
         where: { id: restaurantId },
         data,
+        include: restaurantInclude,
       });
 
       await tx.auditLog.create({
@@ -194,6 +216,221 @@ export class RestaurantsService {
     });
 
     return toRestaurantDto(updated);
+  }
+
+  /**
+   * Updates branding colors in restaurant.settings.branding.
+   */
+  async updateBranding(
+    restaurantId: string,
+    input: UpdateBrandingInput,
+    actor: AuthenticatedUser,
+  ): Promise<RestaurantDto> {
+    const existing = await this.requireRestaurant(restaurantId);
+    const settings = this.readSettings(existing.settings);
+    settings.branding = input;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.restaurant.update({
+        where: { id: restaurantId },
+        data: { settings: settings as Prisma.InputJsonValue },
+        include: restaurantInclude,
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          restaurantId,
+          action: 'RESTAURANT_BRANDING_UPDATE',
+          resourceType: 'restaurant',
+          resourceId: restaurantId,
+          meta: input,
+        },
+      });
+      return row;
+    });
+
+    return toRestaurantDto(updated);
+  }
+
+  /**
+   * Updates enabled locales + default locale.
+   */
+  async updateLocaleSettings(
+    restaurantId: string,
+    input: UpdateLocaleSettingsInput,
+    actor: AuthenticatedUser,
+  ): Promise<RestaurantDto> {
+    const existing = await this.requireRestaurant(restaurantId);
+    const settings = this.readSettings(existing.settings);
+    settings.locales = { enabledLocales: input.enabledLocales };
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.restaurant.update({
+        where: { id: restaurantId },
+        data: {
+          defaultLocale: input.defaultLocale,
+          settings: settings as Prisma.InputJsonValue,
+        },
+        include: restaurantInclude,
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          restaurantId,
+          action: 'RESTAURANT_LOCALES_UPDATE',
+          resourceType: 'restaurant',
+          resourceId: restaurantId,
+          meta: input,
+        },
+      });
+      return row;
+    });
+
+    return toRestaurantDto(updated);
+  }
+
+  /**
+   * Attaches a confirmed LOGO media asset to the restaurant.
+   */
+  async attachLogo(
+    restaurantId: string,
+    input: AttachRestaurantMediaInput,
+    actor: AuthenticatedUser,
+  ): Promise<RestaurantDto> {
+    return this.attachMedia(restaurantId, input.mediaAssetId, MediaPurpose.LOGO, actor);
+  }
+
+  /**
+   * Attaches a confirmed COVER media asset to the restaurant.
+   */
+  async attachCover(
+    restaurantId: string,
+    input: AttachRestaurantMediaInput,
+    actor: AuthenticatedUser,
+  ): Promise<RestaurantDto> {
+    return this.attachMedia(restaurantId, input.mediaAssetId, MediaPurpose.COVER, actor);
+  }
+
+  /**
+   * Dashboard overview for the active restaurant membership.
+   */
+  async getDashboardOverview(
+    restaurantId: string,
+    tenant: TenantContext,
+  ): Promise<DashboardOverviewDto> {
+    const restaurant = await this.prisma.restaurant.findFirst({
+      where: { id: restaurantId, deletedAt: null },
+      include: restaurantInclude,
+    });
+    if (!restaurant) {
+      throw new NotFoundException({
+        code: 'RESTAURANT_NOT_FOUND',
+        message: 'Restaurant not found',
+      });
+    }
+
+    const [memberCount, mediaCount, productCount, orderCount] = await Promise.all([
+      this.prisma.restaurantMember.count({ where: { restaurantId } }),
+      this.prisma.mediaAsset.count({ where: { restaurantId } }),
+      this.prisma.product.count({ where: { restaurantId, deletedAt: null } }),
+      this.prisma.order.count({ where: { restaurantId } }),
+    ]);
+
+    const settings = this.readSettings(restaurant.settings);
+    const branding = brandingSettingsSchema.catch(DEFAULT_BRANDING).parse(settings.branding);
+    const locales = localeSettingsSchema
+      .catch({ enabledLocales: ['ar', 'en'] as Array<'ar' | 'en'> })
+      .parse(settings.locales);
+
+    return {
+      restaurantId: restaurant.id,
+      restaurantName: restaurant.nameI18n as { ar: string; en: string },
+      slug: restaurant.slug,
+      isActive: restaurant.isActive,
+      defaultLocale: restaurant.defaultLocale as 'ar' | 'en',
+      enabledLocales: locales.enabledLocales,
+      branding,
+      logoUrl: restaurant.logoAsset?.publicUrl ?? null,
+      coverUrl: restaurant.coverAsset?.publicUrl ?? null,
+      memberCount,
+      mediaCount,
+      productCount,
+      orderCount,
+      viewerMemberRole: tenant.memberRole,
+    };
+  }
+
+  private async attachMedia(
+    restaurantId: string,
+    mediaAssetId: string,
+    purpose: typeof MediaPurpose.LOGO | typeof MediaPurpose.COVER,
+    actor: AuthenticatedUser,
+  ): Promise<RestaurantDto> {
+    await this.requireRestaurant(restaurantId);
+
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id: mediaAssetId, restaurantId },
+    });
+    if (!asset) {
+      throw new NotFoundException({
+        code: 'MEDIA_NOT_FOUND',
+        message: 'Media asset not found for this restaurant',
+      });
+    }
+    if (asset.purpose !== purpose) {
+      throw new BadRequestException({
+        code: 'MEDIA_PURPOSE_MISMATCH',
+        message: `Media asset purpose must be ${purpose}`,
+      });
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.restaurant.update({
+        where: { id: restaurantId },
+        data:
+          purpose === MediaPurpose.LOGO
+            ? { logoAssetId: asset.id }
+            : { coverAssetId: asset.id },
+        include: restaurantInclude,
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          restaurantId,
+          action: purpose === MediaPurpose.LOGO ? 'RESTAURANT_LOGO_SET' : 'RESTAURANT_COVER_SET',
+          resourceType: 'restaurant',
+          resourceId: restaurantId,
+          meta: { mediaAssetId },
+        },
+      });
+      return row;
+    });
+
+    return toRestaurantDto(updated);
+  }
+
+  private async requireRestaurant(restaurantId: string) {
+    const existing = await this.prisma.restaurant.findFirst({
+      where: { id: restaurantId, deletedAt: null },
+    });
+    if (!existing) {
+      throw new NotFoundException({
+        code: 'RESTAURANT_NOT_FOUND',
+        message: 'Restaurant not found',
+      });
+    }
+    return existing;
+  }
+
+  private readSettings(raw: unknown): {
+    branding?: unknown;
+    locales?: unknown;
+    [key: string]: unknown;
+  } {
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      return { ...(raw as Record<string, unknown>) };
+    }
+    return {};
   }
 
   /**

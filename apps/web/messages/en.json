@@ -2,7 +2,7 @@
   "HomePage": {
     "brand": "Restaurant SaaS",
     "title": "QR ordering foundation",
-    "description": "Phase 2 authentication is online. Restaurant business features arrive in later phases.",
+    "description": "Phase 4 restaurant admin dashboard is online. Catalog and ordering arrive next.",
     "apiStatus": "API status",
     "loading": "Checking API…",
     "error": "Unable to reach the API",
@@ -23,9 +23,96 @@
     "logout": "Log out",
     "loggingOut": "Logging out…"
   },
+  "UiStates": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We could not load this data from the API.",
+    "retry": "Try again",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Upload or create content to get started."
+  },
   "AdminShell": {
-    "title": "Restaurant Admin",
-    "placeholder": "Protected admin shell. Menu and orders arrive in later phases."
+    "brand": "Restaurant Admin",
+    "booting": "Opening your dashboard…",
+    "navLabel": "Admin",
+    "hideNav": "Hide menu",
+    "showNav": "Show menu",
+    "nav": {
+      "overview": "Overview",
+      "profile": "Restaurant profile",
+      "branding": "Branding & media",
+      "locales": "Languages"
+    }
+  },
+  "DashboardPage": {
+    "title": "Overview",
+    "description": "Snapshot for {name}",
+    "statsLabel": "Restaurant metrics",
+    "members": "Team members",
+    "media": "Media assets",
+    "products": "Products",
+    "orders": "Orders",
+    "status": "Status: {status}",
+    "active": "Active",
+    "inactive": "Inactive",
+    "role": "Your access: {role}",
+    "roles": {
+      "super_admin": "Super admin",
+      "owner": "Owner",
+      "manager": "Manager",
+      "staff": "Staff",
+      "guest": "Guest"
+    }
+  },
+  "ProfilePage": {
+    "title": "Restaurant profile",
+    "description": "Names, descriptions, timezone, and currency for your venue.",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "descriptionAr": "Description (Arabic)",
+    "descriptionEn": "Description (English)",
+    "timezone": "Timezone",
+    "currency": "Currency (ISO)",
+    "slugLabel": "Public slug",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Profile saved",
+    "readOnly": "You can view this profile, but only owners and managers can edit it."
+  },
+  "BrandingPage": {
+    "title": "Branding & media",
+    "description": "Logo, cover image, and theme colors used across your restaurant surfaces.",
+    "logo": "Logo",
+    "cover": "Cover image",
+    "primary": "Primary color",
+    "secondary": "Secondary color",
+    "accent": "Accent color",
+    "preview": "Brand preview",
+    "save": "Save colors",
+    "saving": "Saving…",
+    "saved": "Branding saved",
+    "readOnly": "Staff can view branding but cannot change it."
+  },
+  "LocalesPage": {
+    "title": "Languages",
+    "description": "Enable Arabic and English and choose the restaurant default locale.",
+    "enabled": "Enabled languages",
+    "arabic": "Arabic",
+    "english": "English",
+    "defaultLocale": "Default locale",
+    "save": "Save languages",
+    "saving": "Saving…",
+    "saved": "Language settings saved",
+    "needOne": "Enable at least one language",
+    "defaultMustBeEnabled": "Default locale must be enabled",
+    "readOnly": "Only owners and managers can change language settings."
+  },
+  "MediaUploader": {
+    "chooseFile": "Choose image",
+    "uploading": "Uploading…",
+    "emptyTitle": "No image yet",
+    "emptyBody": "Upload a PNG, JPEG, WebP, or GIF up to 5MB.",
+    "unknownError": "Upload failed"
   },
   "PlatformShell": {
     "title": "Super Admin",

@@ -1,4 +1,4 @@
-import type { Restaurant, RestaurantMember, User } from '@restaurant-saas/prisma';
+import type { MediaAsset, Restaurant, RestaurantMember, User } from '@restaurant-saas/prisma';
 import type {
   MemberRole,
   RestaurantDto,
@@ -17,9 +17,14 @@ type RestaurantRow = Pick<
   | 'currency'
   | 'isActive'
   | 'settings'
+  | 'logoAssetId'
+  | 'coverAssetId'
   | 'createdAt'
   | 'updatedAt'
->;
+> & {
+  logoAsset?: Pick<MediaAsset, 'publicUrl'> | null;
+  coverAsset?: Pick<MediaAsset, 'publicUrl'> | null;
+};
 
 /**
  * Maps a Prisma restaurant row to the public DTO.
@@ -35,6 +40,10 @@ export function toRestaurantDto(row: RestaurantRow): RestaurantDto {
     currency: row.currency,
     isActive: row.isActive,
     settings: (row.settings as Record<string, unknown>) ?? {},
+    logoAssetId: row.logoAssetId ?? null,
+    coverAssetId: row.coverAssetId ?? null,
+    logoUrl: row.logoAsset?.publicUrl ?? null,
+    coverUrl: row.coverAsset?.publicUrl ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

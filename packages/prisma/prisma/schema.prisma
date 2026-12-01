@@ -41,6 +41,7 @@ enum SubscriptionStatus {
 enum MediaPurpose {
   PRODUCT
   LOGO
+  COVER
   CATEGORY
   OTHER
 }
@@ -120,6 +121,7 @@ model Restaurant {
   nameI18n        Json      @map("name_i18n")
   descriptionI18n Json?     @map("description_i18n")
   logoAssetId     String?   @map("logo_asset_id") @db.Uuid
+  coverAssetId    String?   @map("cover_asset_id") @db.Uuid
   timezone        String
   defaultLocale   String    @default("ar") @map("default_locale")
   currency        String    @db.Char(3)
@@ -129,6 +131,8 @@ model Restaurant {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
 
+  logoAsset          MediaAsset?                 @relation("RestaurantLogo", fields: [logoAssetId], references: [id], onDelete: SetNull)
+  coverAsset         MediaAsset?                 @relation("RestaurantCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
   members            RestaurantMember[]
   subscription       Subscription?
   featureOverrides   RestaurantFeatureOverride[]
@@ -278,7 +282,7 @@ model Product {
 model MediaAsset {
   id           String       @id @default(uuid()) @db.Uuid
   restaurantId String?      @map("restaurant_id") @db.Uuid
-  objectKey    String       @map("object_key")
+  objectKey    String       @unique @map("object_key")
   publicUrl    String       @map("public_url")
   mimeType     String       @map("mime_type")
   byteSize     Int          @map("byte_size")
@@ -286,9 +290,11 @@ model MediaAsset {
   createdById  String       @map("created_by") @db.Uuid
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  createdBy  User        @relation("MediaCreatedBy", fields: [createdById], references: [id])
-  products   Product[]
+  restaurant          Restaurant?  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createdBy           User         @relation("MediaCreatedBy", fields: [createdById], references: [id])
+  products            Product[]
+  logoForRestaurants  Restaurant[] @relation("RestaurantLogo")
+  coverForRestaurants Restaurant[] @relation("RestaurantCover")
 
   @@index([restaurantId])
   @@map("media_assets")

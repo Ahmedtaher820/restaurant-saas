@@ -1,6 +1,6 @@
 # Implementation Plan — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phases 0–3 implemented (architecture → foundation → auth → multi-tenant RBAC).  
+> **Status:** Phases 0–4 implemented (architecture → foundation → auth → multi-tenant RBAC → admin dashboard).  
 > **Last updated:** 2026-12-01
 
 ---
@@ -233,7 +233,23 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 4 — Catalog, tables, QR, media
+### Phase 4 — Restaurant admin dashboard
+
+**Deliverables**
+
+- [x] Authenticated admin shell (layout, nav, protected pages).
+- [x] Restaurant profile APIs + UI (AR/EN names, timezone, currency).
+- [x] Branding colors + logo/cover upload (presign → upload → confirm).
+- [x] Arabic/English locale settings.
+- [x] Dashboard overview stats via tenant-scoped APIs.
+- [x] Permission-aware UI (owner/manager edit, staff read-only).
+- [x] Loading / error / empty reusable states.
+
+**Exit criteria:** Dashboard e2e green; media attach works locally; staff cannot mutate branding.
+
+---
+
+### Phase 5 — Catalog, tables, QR, media
 
 **Deliverables**
 
@@ -241,14 +257,14 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 - Dining tables CRUD.
 - QR mint / rotate / revoke / validate + public redirect route.
 - Order session cookie issuance.
-- R2 presign + confirm media flow.
+- R2 production wiring (local media already available as Phase 4 stand-in).
 - Public menu read API + public menu UI (read-only).
 
 **Exit criteria:** QR validate security tests; public menu renders for active restaurant; cross-tenant catalog tests pass.
 
 ---
 
-### Phase 5 — Ordering & restaurant operations
+### Phase 6 — Ordering & restaurant operations
 
 **Deliverables**
 
@@ -262,7 +278,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 6 — Realtime & hardening
+### Phase 7 — Realtime & hardening
 
 **Deliverables**
 
@@ -276,7 +292,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 ---
 
-### Phase 7 — Billing polish, observability, production readiness
+### Phase 8 — Billing polish, observability, production readiness
 
 **Deliverables**
 
@@ -297,10 +313,11 @@ Phase 0 (docs/approval)
     → Phase 1 (scaffold)
         → Phase 2 (auth)
             → Phase 3 (multi-tenant RBAC)
-                → Phase 4 (catalog/QR/media)
-                    → Phase 5 (orders)
-                        → Phase 6 (realtime/hardening)
-                            → Phase 7 (production readiness)
+                → Phase 4 (admin dashboard)
+                    → Phase 5 (catalog/QR/media)
+                        → Phase 6 (orders)
+                            → Phase 7 (realtime/hardening)
+                                → Phase 8 (production readiness)
 ```
 
 No feature phase starts without Phase 0 approval and Phase 1 foundation.

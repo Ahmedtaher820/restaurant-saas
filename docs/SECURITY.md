@@ -354,6 +354,14 @@ Client POST /api/v1/public/qr/validate { token }
 4. Block HTML/SVG execution risk: serve with correct `Content-Type` + `Content-Disposition` where needed; prefer raster images for products.
 5. No public listing of bucket.
 
+### 8.1 Phase 4 implementation notes
+
+- Default `MEDIA_STORAGE=local` writes under `MEDIA_LOCAL_DIR` with HMAC-signed upload tokens (CSRF-exempt PUT, token-bound mime/size/tenant).
+- `POST /admin/media/presign` + `POST /admin/media/confirm` require authenticated OWNER/MANAGER membership via `TenantGuard`.
+- Object keys are unique; confirm rejects cross-tenant key reuse.
+- `media_assets` has FORCE RLS policies keyed by `app.restaurant_id` / `app.is_platform` (Prisma bypass role unchanged).
+- Production should set `MEDIA_STORAGE=r2` and wire Cloudflare R2 credentials; API contract stays identical.
+
 ---
 
 ## 9. Privacy & data retention (initial)

@@ -4,4 +4,6 @@
 export const queryKeys = {
   health: ['health'] as const,
   me: ['auth', 'me'] as const,
+  restaurantProfile: ['admin', 'restaurant'] as const,
+  dashboardOverview: ['admin', 'dashboard', 'overview'] as const,
 };

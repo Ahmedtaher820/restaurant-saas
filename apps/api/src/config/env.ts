@@ -40,6 +40,34 @@ const envSchema = z
     THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
     AUTH_THROTTLE_LIMIT: z.coerce.number().int().positive().default(10),
+    MEDIA_STORAGE: z.enum(['local', 'r2']).default('local'),
+    MEDIA_LOCAL_DIR: z.string().default('.data/media'),
+    MEDIA_PUBLIC_BASE_URL: z.string().url().default('http://127.0.0.1:3001/api/v1'),
+    R2_ACCOUNT_ID: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
+    R2_BUCKET: z.string().optional(),
+    R2_PUBLIC_BASE_URL: z.string().url().optional(),
+    R2_ENDPOINT: z.string().url().optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.MEDIA_STORAGE === 'r2') {
+      for (const key of [
+        'R2_ACCOUNT_ID',
+        'R2_ACCESS_KEY_ID',
+        'R2_SECRET_ACCESS_KEY',
+        'R2_BUCKET',
+        'R2_PUBLIC_BASE_URL',
+      ] as const) {
+        if (!env[key]) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `${key} is required when MEDIA_STORAGE=r2`,
+          });
+        }
+      }
+    }
   })
   .transform((env) => ({
     ...env,
