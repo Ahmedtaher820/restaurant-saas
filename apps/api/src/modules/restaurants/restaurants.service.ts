@@ -9,6 +9,7 @@ import {
   DEFAULT_BRANDING,
   MemberRole,
   MediaPurpose,
+  SubscriptionStatus,
   UserRole,
   brandingSettingsSchema,
   localeSettingsSchema,
@@ -109,6 +110,20 @@ export class RestaurantsService {
           memberRole: MemberRole.OWNER,
         },
       });
+
+      const starterPlan = await tx.subscriptionPlan.findUnique({
+        where: { code: 'STARTER' },
+      });
+      if (starterPlan) {
+        await tx.subscription.create({
+          data: {
+            restaurantId: createdRestaurant.id,
+            planId: starterPlan.id,
+            status: SubscriptionStatus.TRIALING,
+            startsAt: new Date(),
+          },
+        });
+      }
 
       await tx.auditLog.create({
         data: {

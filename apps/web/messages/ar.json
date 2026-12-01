@@ -40,6 +40,7 @@
     "nav": {
       "overview": "نظرة عامة",
       "orders": "الطلبات",
+      "offers": "العروض",
       "profile": "ملف المطعم",
       "branding": "الهوية والوسائط",
       "locales": "اللغات",
@@ -47,6 +48,35 @@
       "tables": "الطاولات وQR",
       "menuImport": "استيراد القائمة"
     }
+  },
+  "OffersPage": {
+    "title": "العروض",
+    "description": "أنشئ عروض خصم أو كومبو مع جداول زمنية وتفعيل/إيقاف.",
+    "loading": "جاري تحميل العروض…",
+    "createTitle": "إنشاء عرض",
+    "kind": "نوع العرض",
+    "kinds": {
+      "DISCOUNT": "خصم",
+      "COMBO": "كومبو"
+    },
+    "titleEn": "العنوان (إنجليزي)",
+    "titleAr": "العنوان (عربي)",
+    "discountType": "نوع الخصم",
+    "discountValue": "قيمة الخصم",
+    "percent": "نسبة مئوية",
+    "fixed": "مبلغ ثابت",
+    "originalPrice": "سعر الكومبو الأصلي (درهم)",
+    "discountedPrice": "سعر الكومبو بعد الخصم (درهم)",
+    "productA": "منتج الكومبو أ",
+    "productB": "منتج الكومبو ب",
+    "pickProduct": "اختر منتجاً",
+    "create": "إنشاء العرض",
+    "emptyTitle": "لا توجد عروض",
+    "emptyBody": "أنشئ عرض خصم أو كومبو للبدء.",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف"
   },
   "OrdersPage": {
     "title": "الطلبات المباشرة",
@@ -175,7 +205,65 @@
   },
   "PlatformShell": {
     "title": "إدارة المنصة",
-    "placeholder": "لوحة منصة محمية. إدارة المطاعم في مراحل لاحقة."
+    "booting": "جاري فتح لوحة المنصة…",
+    "navLabel": "المنصة",
+    "nav": {
+      "restaurants": "المطاعم",
+      "admins": "المشرفون",
+      "plans": "الخطط والميزات"
+    }
+  },
+  "PlatformRestaurants": {
+    "title": "المطاعم",
+    "description": "تفعيل المطاعم وتعيين الخطط وتجاوز الميزات.",
+    "loading": "جاري تحميل المطاعم…",
+    "emptyTitle": "لا توجد مطاعم",
+    "emptyBody": "أنشئ مطاعم عبر واجهة المنصة.",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف",
+    "manage": "إدارة الوصول",
+    "hideDetails": "إخفاء",
+    "subscription": "الاشتراك",
+    "noSubscription": "لا يوجد",
+    "assignPlan": "تعيين خطة",
+    "pickPlan": "اختر خطة",
+    "savePlan": "حفظ الخطة",
+    "features": "وصول الميزات",
+    "enable": "تفعيل",
+    "disable": "تعطيل"
+  },
+  "PlatformAdmins": {
+    "title": "المشرفون",
+    "description": "إنشاء وتفعيل حسابات مشرفي المنصة.",
+    "loading": "جاري تحميل المشرفين…",
+    "createTitle": "إضافة مشرف",
+    "fullName": "الاسم الكامل",
+    "email": "البريد",
+    "password": "كلمة المرور",
+    "role": "الدور",
+    "create": "إنشاء",
+    "emptyTitle": "لا يوجد مشرفون",
+    "emptyBody": "البذرة تنشئ أول مشرف عام.",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف"
+  },
+  "PlatformPlans": {
+    "title": "الخطط والميزات",
+    "description": "إدارة خطط الاشتراك والميزات المضمنة.",
+    "loading": "جاري تحميل الخطط…",
+    "createTitle": "إنشاء خطة",
+    "code": "رمز الخطة",
+    "price": "السعر الشهري (درهم)",
+    "nameEn": "الاسم (إنجليزي)",
+    "nameAr": "الاسم (عربي)",
+    "features": "الميزات المضمنة",
+    "create": "إنشاء خطة",
+    "emptyTitle": "لا توجد خطط",
+    "emptyBody": "البذرة تنشئ STARTER وGROWTH وENTERPRISE.",
+    "active": "نشطة",
+    "inactive": "غير نشطة"
   },
   "MenuPage": {
     "title": "القائمة",

@@ -15,6 +15,7 @@ import {
 
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
+import { OffersService } from '../offers/offers.service';
 import type { OrderSessionPayload } from './order-session.service';
 import { OrdersEvents } from './orders.events';
 import { toOrderDto, toOrderRealtimeEvent } from './orders.mapper';
@@ -32,6 +33,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: OrdersEvents,
+    private readonly offers: OffersService,
   ) {}
 
   async placeOrder(
@@ -80,6 +82,7 @@ export class OrdersService {
           lines: input.lines,
           notes: input.notes ?? null,
           customerName: input.customerName ?? null,
+          offerId: input.offerId ?? null,
         }),
       )
       .digest('hex');
@@ -151,8 +154,23 @@ export class OrdersService {
       (sum, line) => sum + line.lineTotalMinor,
       0,
     );
-    const discountMinor = 0;
-    const totalMinor = subtotalMinor - discountMinor;
+    let discountMinor = 0;
+    let offerId: string | null = null;
+    if (input.offerId) {
+      const applied = await this.offers.resolveOrderDiscount({
+        restaurantId: session.restaurantId,
+        offerId: input.offerId,
+        subtotalMinor,
+        lines: pricedLines.map((line) => ({
+          productId: line.productId,
+          quantity: line.quantity,
+          lineTotalMinor: line.lineTotalMinor,
+        })),
+      });
+      discountMinor = applied.discountMinor;
+      offerId = applied.offerId;
+    }
+    const totalMinor = Math.max(0, subtotalMinor - discountMinor);
     const publicCode = await this.nextPublicCode(session.restaurantId);
     const trackingToken = randomBytes(24).toString('hex');
 
@@ -171,6 +189,7 @@ export class OrdersService {
           subtotalMinor,
           discountMinor,
           totalMinor,
+          offerId,
           items: {
             create: pricedLines.map((line) => ({
               restaurantId: session.restaurantId,

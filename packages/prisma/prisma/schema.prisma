@@ -110,6 +110,11 @@ enum DiscountType {
   FIXED_MINOR
 }
 
+enum OfferKind {
+  DISCOUNT
+  COMBO
+}
+
 enum OrderStatus {
   PENDING
   ACCEPTED
@@ -333,11 +338,12 @@ model Product {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  restaurant Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  category   Category    @relation(fields: [categoryId], references: [id])
-  imageAsset MediaAsset? @relation(fields: [imageAssetId], references: [id])
-  orderItems OrderItem[]
-  importDrafts MenuImportDraftProduct[]
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category      Category       @relation(fields: [categoryId], references: [id])
+  imageAsset    MediaAsset?    @relation(fields: [imageAssetId], references: [id])
+  orderItems    OrderItem[]
+  offerProducts OfferProduct[]
+  importDrafts  MenuImportDraftProduct[]
 
   @@index([restaurantId, categoryId, sortOrder])
   @@map("products")
@@ -599,25 +605,52 @@ model QrToken {
 }
 
 model Offer {
-  id              String       @id @default(uuid()) @db.Uuid
-  restaurantId    String       @map("restaurant_id") @db.Uuid
-  titleI18n       Json         @map("title_i18n")
-  descriptionI18n Json?        @map("description_i18n")
-  discountType    DiscountType @map("discount_type")
-  discountValue   Int          @map("discount_value")
-  startsAt        DateTime     @map("starts_at") @db.Timestamptz(6)
-  endsAt          DateTime?    @map("ends_at") @db.Timestamptz(6)
-  isActive        Boolean      @default(true) @map("is_active")
-  minOrderMinor   Int?         @map("min_order_minor")
-  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt       DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  id                   String       @id @default(uuid()) @db.Uuid
+  restaurantId         String       @map("restaurant_id") @db.Uuid
+  kind                 OfferKind    @default(DISCOUNT)
+  titleI18n            Json         @map("title_i18n")
+  descriptionI18n      Json?        @map("description_i18n")
+  discountType         DiscountType @map("discount_type")
+  discountValue        Int          @map("discount_value")
+  /// Combo display: original bundle price before discount (minor units).
+  originalPriceMinor   Int?         @map("original_price_minor")
+  /// Combo display / applied bundle price after discount (minor units).
+  discountedPriceMinor Int?         @map("discounted_price_minor")
+  startsAt             DateTime     @map("starts_at") @db.Timestamptz(6)
+  endsAt               DateTime?    @map("ends_at") @db.Timestamptz(6)
+  /// Optional active weekdays (0=Sun … 6=Sat). Null = every day.
+  activeDays           Json?        @map("active_days")
+  /// Optional local-time window start `HH:mm` in restaurant timezone.
+  activeTimeStart      String?      @map("active_time_start")
+  /// Optional local-time window end `HH:mm` in restaurant timezone.
+  activeTimeEnd        String?      @map("active_time_end")
+  isActive             Boolean      @default(true) @map("is_active")
+  minOrderMinor        Int?         @map("min_order_minor")
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(6)
 
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurant Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  products   OfferProduct[]
   orders     Order[]
 
-  @@index([restaurantId, isActive])
+  @@index([restaurantId, isActive, startsAt])
+  @@index([restaurantId, kind, isActive])
   @@map("offers")
+}
+
+model OfferProduct {
+  offerId    String @map("offer_id") @db.Uuid
+  productId  String @map("product_id") @db.Uuid
+  quantity   Int    @default(1)
+  sortOrder  Int    @default(0) @map("sort_order")
+
+  offer   Offer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([offerId, productId])
+  @@index([productId])
+  @@map("offer_products")
 }
 
 model Order {

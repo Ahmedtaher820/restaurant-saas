@@ -1,8 +1,9 @@
 # Security Architecture — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phase 3 multi-tenant RBAC implemented.  
+> **Status:** Phases 3–9 controls implemented (RBAC, RLS policies, offers/platform features, Socket.IO authz).  
 > **Principle:** Security-first, defense in depth.  
-> **Last updated:** 2026-12-01
+> **Last updated:** 2026-12-01  
+> **Production claim:** Forbidden until `docs/PRODUCTION.md` critical checklist is green in staging.
 
 ---
 
@@ -416,7 +417,24 @@ Order-session cookie issuance is deferred to the next ordering phase; Phase 6 bi
 3. Cookie domain strategy for QR deep links.
 4. Refresh token storage table vs Redis.
 5. Whether customer phone is required (increases PII surface).
-6. Outbox vs direct Realtime on `orders` (S3/D7).
+6. Outbox vs direct Realtime on `orders` (S3/D7) — **resolved for MVP:** Nest Socket.IO rooms with membership checks.
+
+---
+
+## 13. Phase 9 security review checklist
+
+| Control | Evidence |
+|---------|----------|
+| Offer mutations tenant-scoped | `@RequireTenant` + Prisma `restaurantId` filters; offers e2e cross-tenant 404 |
+| Offer discount not client-trusted | `OffersService.resolveOrderDiscount` + order totals recomputed server-side |
+| Feature access server-enforced | `FeatureFlagGuard` + plan/override resolution |
+| Platform admin create restricted | `SUPER_ADMIN` only on `/platform/users` |
+| Restaurant deactivate blocks members | `TenantAccessService` `RESTAURANT_INACTIVE` |
+| Realtime cross-tenant denied | Orders gateway + e2e |
+| No service-role keys in web | Socket.IO cookie/auth token only |
+| Request correlation | `X-Request-Id` middleware |
+
+Human sign-off (staging): owner / security reviewer must still approve before production.
 
 ---
 
@@ -425,3 +443,5 @@ Order-session cookie issuance is deferred to the next ordering phase; Phase 6 bi
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 - [`DATABASE.md`](./DATABASE.md)
 - [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)
+- [`PRODUCTION.md`](./PRODUCTION.md)
+- [`ORDERING.md`](./ORDERING.md)

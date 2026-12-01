@@ -16,4 +16,9 @@ export const queryKeys = {
   adminOrders: (status?: string | null) =>
     ['admin', 'orders', status ?? 'all'] as const,
   trackOrder: (trackingToken: string) => ['public', 'orders', trackingToken] as const,
+  offers: ['admin', 'offers'] as const,
+  platformRestaurants: ['platform', 'restaurants'] as const,
+  platformUsers: ['platform', 'users'] as const,
+  platformPlans: ['platform', 'plans'] as const,
+  platformFeatures: ['platform', 'features'] as const,
 };

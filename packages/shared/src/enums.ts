@@ -43,3 +43,25 @@ export const SubscriptionStatus = {
 /** @see SubscriptionStatus */
 export type SubscriptionStatus =
   (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+/**
+ * Discount modes for restaurant offers.
+ */
+export const DiscountType = {
+  PERCENT: 'PERCENT',
+  FIXED_MINOR: 'FIXED_MINOR',
+} as const;
+
+/** @see DiscountType */
+export type DiscountType = (typeof DiscountType)[keyof typeof DiscountType];
+
+/**
+ * Offer shapes: cart-wide discount vs multi-product combo.
+ */
+export const OfferKind = {
+  DISCOUNT: 'DISCOUNT',
+  COMBO: 'COMBO',
+} as const;
+
+/** @see OfferKind */
+export type OfferKind = (typeof OfferKind)[keyof typeof OfferKind];

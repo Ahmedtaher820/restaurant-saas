@@ -1,7 +1,7 @@
 # Database Design — Multi-Tenant Restaurant SaaS
 
-> **Status:** Architecture proposal — awaiting review before Phase 1.  
-> **Engine:** PostgreSQL (Supabase)  
+> **Status:** Implemented schema through user Phase 9 (`offers`, `offer_products`, plans/features).  
+> **Engine:** PostgreSQL (Supabase-compatible)  
 > **ORM:** Prisma (migration owner)  
 > **Last updated:** 2026-12-01
 
@@ -231,14 +231,23 @@ Public QR encodes opaque token string; API hashes and looks up `token_hash`.
 |--------|------|-------|
 | id | UUID PK | |
 | restaurant_id | UUID FK | |
+| kind | ENUM | `DISCOUNT` \| `COMBO` |
 | title_i18n | JSONB | |
 | description_i18n | JSONB | |
 | discount_type | ENUM | `PERCENT` \| `FIXED_MINOR` |
-| discount_value | INT | percent *100 or minor units |
+| discount_value | INT | percent points or minor units |
+| original_price_minor | INT | combo display / eligibility |
+| discounted_price_minor | INT | combo applied price |
 | starts_at / ends_at | TIMESTAMPTZ | |
+| active_days | JSONB | optional `[0..6]` weekdays |
+| active_time_start / active_time_end | TEXT | optional `HH:mm` local window |
 | is_active | BOOLEAN | |
 | min_order_minor | INT | nullable |
 | created_at / updated_at / deleted_at | TIMESTAMPTZ | |
+
+Indexes: `(restaurant_id, is_active, starts_at)`, `(restaurant_id, kind, is_active)`.
+
+**`offer_products`:** `(offer_id, product_id)` PK, `quantity`, `sort_order` — combo membership / targeting.
 
 ### 3.13 `orders`
 

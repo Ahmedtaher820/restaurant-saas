@@ -1,6 +1,6 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 
-import { LogoutButton } from '@/features/auth/logout-button';
+import { PlatformRestaurantsManager } from '@/features/platform/restaurants-manager';
 
 export default async function SuperAdminRestaurantsPage({
   params,
@@ -9,13 +9,5 @@ export default async function SuperAdminRestaurantsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('PlatformShell');
-
-  return (
-    <div className="panel stack">
-      <h1>{t('title')}</h1>
-      <p className="muted">{t('placeholder')}</p>
-      <LogoutButton />
-    </div>
-  );
+  return <PlatformRestaurantsManager />;
 }

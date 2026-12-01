@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "Restaurant SaaS Platform & Offers (Phase 9)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Super-admin plans/features/users + restaurant offers. baseUrl=http://localhost:3001/api/v1"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "restaurantId", "value": "" },
+    { "key": "planId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "List plans",
+      "request": { "method": "GET", "url": "{{baseUrl}}/platform/plans" }
+    },
+    {
+      "name": "List features",
+      "request": { "method": "GET", "url": "{{baseUrl}}/platform/features" }
+    },
+    {
+      "name": "List platform users",
+      "request": { "method": "GET", "url": "{{baseUrl}}/platform/users" }
+    },
+    {
+      "name": "Restaurant activation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"isActive\": true\n}" },
+        "url": "{{baseUrl}}/platform/restaurants/{{restaurantId}}/activation"
+      }
+    },
+    {
+      "name": "Assign subscription",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/platform/restaurants/{{restaurantId}}/subscription"
+      }
+    },
+    {
+      "name": "List offers",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/offers" }
+    }
+  ]
+}

@@ -40,6 +40,7 @@
     "nav": {
       "overview": "Overview",
       "orders": "Orders",
+      "offers": "Offers",
       "profile": "Restaurant profile",
       "branding": "Branding & media",
       "locales": "Languages",
@@ -47,6 +48,35 @@
       "tables": "Tables & QR",
       "menuImport": "Menu import"
     }
+  },
+  "OffersPage": {
+    "title": "Offers",
+    "description": "Create discount and combo offers with schedules and activation controls.",
+    "loading": "Loading offers…",
+    "createTitle": "Create offer",
+    "kind": "Offer type",
+    "kinds": {
+      "DISCOUNT": "Discount",
+      "COMBO": "Combo"
+    },
+    "titleEn": "Title (English)",
+    "titleAr": "Title (Arabic)",
+    "discountType": "Discount type",
+    "discountValue": "Discount value",
+    "percent": "Percent",
+    "fixed": "Fixed AED",
+    "originalPrice": "Original combo price (AED)",
+    "discountedPrice": "Discounted combo price (AED)",
+    "productA": "Combo product A",
+    "productB": "Combo product B",
+    "pickProduct": "Select product",
+    "create": "Create offer",
+    "emptyTitle": "No offers yet",
+    "emptyBody": "Create a discount or combo offer to start promotions.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
   },
   "OrdersPage": {
     "title": "Live orders",
@@ -175,7 +205,65 @@
   },
   "PlatformShell": {
     "title": "Super Admin",
-    "placeholder": "Protected platform shell. Restaurant management arrives in later phases."
+    "booting": "Opening platform console…",
+    "navLabel": "Platform",
+    "nav": {
+      "restaurants": "Restaurants",
+      "admins": "Administrators",
+      "plans": "Plans & features"
+    }
+  },
+  "PlatformRestaurants": {
+    "title": "Restaurants",
+    "description": "Activate venues, assign plans, and override feature access.",
+    "loading": "Loading restaurants…",
+    "emptyTitle": "No restaurants",
+    "emptyBody": "Create restaurants from the platform API or seed flows.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "manage": "Manage access",
+    "hideDetails": "Hide",
+    "subscription": "Subscription",
+    "noSubscription": "None",
+    "assignPlan": "Assign plan",
+    "pickPlan": "Select plan",
+    "savePlan": "Save plan",
+    "features": "Feature access",
+    "enable": "Enable",
+    "disable": "Disable"
+  },
+  "PlatformAdmins": {
+    "title": "Administrators",
+    "description": "Create and activate platform administrator accounts.",
+    "loading": "Loading administrators…",
+    "createTitle": "Add administrator",
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "role": "Role",
+    "create": "Create",
+    "emptyTitle": "No platform users",
+    "emptyBody": "Seed creates the first super admin.",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
+  },
+  "PlatformPlans": {
+    "title": "Plans & features",
+    "description": "Manage subscription plans and bundled feature codes.",
+    "loading": "Loading plans…",
+    "createTitle": "Create plan",
+    "code": "Plan code",
+    "price": "Monthly price (AED)",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "features": "Included features",
+    "create": "Create plan",
+    "emptyTitle": "No plans",
+    "emptyBody": "Seed creates STARTER, GROWTH, and ENTERPRISE.",
+    "active": "Active",
+    "inactive": "Inactive"
   },
   "MenuPage": {
     "title": "Menu",

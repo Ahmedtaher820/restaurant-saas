@@ -1,7 +1,7 @@
 # Architecture — Multi-Tenant Restaurant SaaS (QR Ordering)
 
-> **Status:** Architecture proposal — awaiting review before Phase 1 implementation.  
-> **Scope:** Design only. No application feature code in this phase.  
+> **Status:** Implemented through user Phase 9 (offers, platform admin, production prep docs).  
+> **Scope:** Living architecture reference for the pnpm monorepo.  
 > **Last updated:** 2026-12-01
 
 ---

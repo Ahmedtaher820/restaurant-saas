@@ -19,6 +19,8 @@ export const placeOrderSchema = z
     lines: z.array(placeOrderLineSchema).min(1).max(100),
     notes: z.string().max(500).optional(),
     customerName: z.string().max(120).optional(),
+    /** Optional offer; discount is computed server-side after schedule/eligibility checks. */
+    offerId: z.string().uuid().optional(),
     idempotencyKey: z.string().uuid(),
   })
   .strict();

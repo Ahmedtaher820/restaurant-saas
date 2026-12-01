@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { PlatformShell } from '@/features/platform/platform-shell';
+
 export default function PlatformLayout({ children }: { children: ReactNode }) {
-  return <main>{children}</main>;
+  return <PlatformShell>{children}</PlatformShell>;
 }

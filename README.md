@@ -2,11 +2,11 @@
 
 Multi-tenant restaurant ordering platform with:
 
-- **Public customer web** (digital menu + QR entry shells)
-- **Restaurant Admin** dashboard shell
-- **Super Admin** platform shell
+- **Public customer web** — QR entry, branded menu, cart, place-order, status tracking
+- **Restaurant Admin** — dashboard, menu, AI import, tables/QR, offers, live orders
+- **Super Admin** — restaurants, platform admins, plans & feature access
 
-Phase 2 delivers **authentication and core security** (login/logout, JWT cookies, CSRF, refresh rotation). Restaurant business features are not implemented yet.
+Phases 1–9 are implemented in this monorepo. See `docs/PRODUCTION.md` before treating any environment as production-ready.
 
 Architecture docs:
 
@@ -14,13 +14,16 @@ Architecture docs:
 - [`docs/DATABASE.md`](docs/DATABASE.md)
 - [`docs/SECURITY.md`](docs/SECURITY.md)
 - [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
+- [`docs/ORDERING.md`](docs/ORDERING.md)
+- [`docs/PRODUCTION.md`](docs/PRODUCTION.md)
+- [`docs/DEPLOY.md`](docs/DEPLOY.md)
 
 ## Stack
 
 | Layer | Tech |
 |-------|------|
 | Web | Next.js App Router, React, TypeScript strict, TanStack Query, Zustand, next-intl |
-| API | NestJS, TypeScript strict, Swagger |
+| API | NestJS, TypeScript strict, Swagger, Socket.IO |
 | Data | PostgreSQL (Docker Compose or Supabase), Prisma |
 | Monorepo | pnpm workspaces + Turborepo |
 
@@ -34,7 +37,7 @@ packages/prisma   Prisma schema + generated client
 packages/tsconfig Shared TS configs
 packages/eslint-config Shared ESLint flat configs
 legacy/mashawirk-marketing  Preserved Nuxt marketing site (untouched runtime)
-docs/             Architecture documents
+docs/             Architecture & ops documents
 ```
 
 ## Prerequisites
@@ -67,13 +70,9 @@ postgresql://restaurant:restaurant@localhost:5432/restaurant_saas?schema=public
 
 ### 3. Start PostgreSQL
 
-**Docker Compose (recommended):**
-
 ```bash
 docker compose up -d
 ```
-
-**Local Postgres alternative:** create role/database matching `.env.example`.
 
 ### 4. Generate Prisma client + migrate + seed
 
@@ -88,24 +87,21 @@ Default seeded super admin (local only):
 - Email: `admin@example.com`
 - Password: `ChangeMeNow!123`
 
+Seed also creates feature definitions and `STARTER` / `GROWTH` / `ENTERPRISE` plans.
+
 ### 5. Run apps
 
 ```bash
-# both (API :3001, Web :3000)
 pnpm dev
-
-# or separately
-pnpm dev:api
-pnpm dev:web
 ```
 
 - Web: http://localhost:3000/ar  
 - Login: http://localhost:3000/ar/login  
+- Super Admin: http://localhost:3000/ar/super-admin/restaurants  
 - API health: http://localhost:3001/api/v1/health  
 - Swagger: http://localhost:3001/api/docs  
-- Postman: `docs/postman/Restaurant_SaaS_Auth.postman_collection.json`
 
-For direct API/Postman cookie paths, set `AUTH_COOKIE_PATH_PREFIX=/api/v1` in `apps/api/.env`.
+For direct API/Postman cookie paths, set `AUTH_COOKIE_PATH_PREFIX=/api/v1` in `apps/api/.env`.  
 The web BFF uses `AUTH_COOKIE_PATH_PREFIX=/backend` (default).
 
 ## Quality commands
@@ -121,5 +117,6 @@ pnpm build
 
 - Arabic (`ar`, RTL) is the default locale; English (`en`, LTR) is also wired.
 - Access/refresh tokens are httpOnly cookies only — never `localStorage`.
+- Order realtime uses a Nest Socket.IO gateway (not browser service-role keys).
+- Production readiness checklist, known limitations, and cost sketch: `docs/PRODUCTION.md`.
 - The previous Mashawirk Nuxt marketing site lives under `legacy/mashawirk-marketing` and is not part of the Turborepo pipeline.
-- QR validation, ordering, and Realtime arrive in later phases.

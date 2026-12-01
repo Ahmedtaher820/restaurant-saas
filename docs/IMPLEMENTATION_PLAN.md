@@ -1,6 +1,6 @@
 # Implementation Plan — Multi-Tenant Restaurant SaaS
 
-> **Status:** Phases 0–6 implemented (… → menu → tables/QR).  
+> **Status:** User Phases 1–9 implemented in monorepo (ordering, offers, platform, production prep docs).  
 > **Last updated:** 2026-12-01
 
 ---
@@ -320,7 +320,7 @@ Phases are **technical slices**, not calendar estimates. Each phase ends with re
 
 - [x] Cart (Zustand) + checkout → create order + items + idempotency (delivered as user Phase 8).
 - [x] Order status state machine + admin transitions.
-- [ ] Offers (basic percent/fixed) if approved for MVP; else stub feature flag off.
+- [x] Offers (discount + combo, schedules, activation) — user Phase 9.
 - [x] Admin orders board UI.
 - [x] Customer order status page (polling + live status sync).
 
@@ -353,13 +353,27 @@ See `docs/ORDERING.md`. Maps to plan Phase 6 + realtime slice of Phase 7.
 
 **Deliverables**
 
-- Subscription enforcement UX (grace/suspend).
-- Structured logging, request IDs, error tracking (e.g. Sentry).
-- Backups/restore runbook; secret rotation runbook.
-- Privacy policy hooks; PII minimization review.
-- Optional: MFA for owners, CAPTCHA, payment gateway (if approved).
+- [x] Subscription plans + feature overrides (user Phase 9); payment gateway still out of scope.
+- [x] Request IDs + structured 5xx logs (`docs/PRODUCTION.md`); Sentry/OTel still optional.
+- [x] Backup/restore + env separation + deploy docs drafted.
+- [ ] Privacy policy hooks; PII minimization legal review.
+- [ ] MFA / CAPTCHA / payment gateway (if approved).
 
-**Exit criteria:** Production checklist complete; staging soak; monitored deploy.
+**Exit criteria:** Production checklist complete in staging; soak; monitored deploy. **Not claimed until checklist is green.**
+
+---
+
+### User Phase 9 — Offers, Super Admin, production prep
+
+**Deliverables**
+
+- [x] Discount + combo offers with original/discounted prices, date/day/time windows, activate/deactivate.
+- [x] Super Admin: restaurants, platform admins, plans, per-restaurant feature access.
+- [x] Integration/e2e: offers + platform + tenant isolation + realtime authz (existing orders suite).
+- [x] Index/performance review notes, logging, backup/deploy docs, security checklist updates.
+- [x] Known limitations + production cost sketch in `docs/PRODUCTION.md`.
+
+**Exit criteria:** Local critical suites green; staging soak + human security sign-off still required before production claims.
 
 ---
 

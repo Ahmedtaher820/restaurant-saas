@@ -49,11 +49,26 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     }
 
+    const requestId = (request as Request & { requestId?: string }).requestId;
+    if (status >= 500) {
+      this.logger.error(
+        JSON.stringify({
+          msg: 'request_error',
+          requestId,
+          method: request.method,
+          path: request.url,
+          statusCode: status,
+          code,
+        }),
+      );
+    }
+
     response.status(status).json({
       statusCode: status,
       code,
       message,
       path: request.url,
+      requestId: requestId ?? null,
       timestamp: new Date().toISOString(),
       ...(details !== undefined ? { details } : {}),
     });
