@@ -92,6 +92,8 @@ export class OrderSessionService {
 
   /**
    * Sets the httpOnly order_session cookie on the response.
+   * Path is `/` so the cookie is sent for both the Next BFF (`/backend/...`)
+   * and direct API (`/api/v1/...`) place-order calls.
    */
   setCookie(res: Response, payload: OrderSessionPayload): void {
     const token = this.sign(payload);
@@ -99,7 +101,7 @@ export class OrderSessionService {
       httpOnly: true,
       secure: this.env.COOKIE_SECURE,
       sameSite: this.env.COOKIE_SAME_SITE,
-      path: this.env.AUTH_COOKIE_PATH_PREFIX || '/',
+      path: '/',
       maxAge: this.env.ORDER_SESSION_TTL_SECONDS * 1000,
     });
   }
