@@ -19,6 +19,7 @@ import {
   updateMenuImportDraftProduct,
 } from '@/lib/menu-import-api';
 import { queryKeys } from '@/lib/query-keys';
+
 async function sha256Hex(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   const digest = await crypto.subtle.digest('SHA-256', buffer);
@@ -26,13 +27,15 @@ async function sha256Hex(file: File): Promise<string> {
 }
 
 /**
- * Admin UI for AI menu import: upload → progress → draft review → publish.
+ * Admin UI for AI menu import: category-scoped photo upload → draft review → publish.
  */
 export function MenuImportManager() {
   const t = useTranslations('MenuImportPage');
   const queryClient = useQueryClient();
   const [activeImportId, setActiveImportId] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [forcedCategoryName, setForcedCategoryName] = useState('');
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const listQuery = useQuery({
     queryKey: queryKeys.menuImports,
@@ -51,9 +54,17 @@ export function MenuImportManager() {
   });
 
   const createMutation = useMutation({
-    mutationFn: () => createMenuImport({ options: { translateMissing: true, detectProductImages: true } }),
+    mutationFn: (categoryName: string) =>
+      createMenuImport({
+        options: {
+          translateMissing: true,
+          detectProductImages: true,
+          forcedCategoryName: categoryName,
+        },
+      }),
     onSuccess: async (created) => {
       setActiveImportId(created.id);
+      setCreateError(null);
       await queryClient.invalidateQueries({ queryKey: queryKeys.menuImports });
     },
   });
@@ -95,10 +106,31 @@ export function MenuImportManager() {
       </header>
 
       <PermissionGate mode="manage">
-        <div className="row" style={{ gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => createMutation.mutate()} disabled={createMutation.isPending}>
+        <div className="panel stack">
+          <label className="stack">
+            <span>{t('categoryName')}</span>
+            <input
+              value={forcedCategoryName}
+              onChange={(event) => setForcedCategoryName(event.target.value)}
+              placeholder="المشروبات"
+            />
+            <span className="muted">{t('categoryNameHint')}</span>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const name = forcedCategoryName.trim();
+              if (!name) {
+                setCreateError(t('categoryNameRequired'));
+                return;
+              }
+              createMutation.mutate(name);
+            }}
+            disabled={createMutation.isPending}
+          >
             {t('startImport')}
           </button>
+          {createError ? <p className="error-text">{createError}</p> : null}
         </div>
       </PermissionGate>
 
@@ -113,6 +145,9 @@ export function MenuImportManager() {
                 onClick={() => setActiveImportId(item.id)}
               >
                 {item.id.slice(0, 8)} · {item.status} · {new Date(item.createdAt).toLocaleString()}
+                {item.options.forcedCategoryName
+                  ? ` · ${item.options.forcedCategoryName}`
+                  : ''}
               </button>
             </li>
           ))}
@@ -126,6 +161,9 @@ export function MenuImportManager() {
             <h2>{t('detailTitle')}</h2>
             <p className="muted">
               {t('status')}: {active.status}
+              {active.options.forcedCategoryName
+                ? ` · ${active.options.forcedCategoryName}`
+                : ''}
             </p>
             <p className="muted">
               {t('progress', {
@@ -230,6 +268,29 @@ export function MenuImportManager() {
                 </p>
                 <p className="muted">{t('confidence')}: {JSON.stringify(product.fieldConfidences)}</p>
                 <PermissionGate mode="manage">
+                  <label className="stack" style={{ gap: '0.25rem' }}>
+                    <span>{t('moveDraftCategory')}</span>
+                    <select
+                      value={product.draftCategoryId ?? ''}
+                      onChange={(event) => {
+                        const draftCategoryId = event.target.value || null;
+                        void updateMenuImportDraftProduct(active.id, product.id, {
+                          draftCategoryId,
+                        }).then(() =>
+                          queryClient.invalidateQueries({
+                            queryKey: queryKeys.menuImport(active.id),
+                          }),
+                        );
+                      }}
+                    >
+                      <option value="">—</option>
+                      {active.draftCategories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.nameI18n.ar || category.nameI18n.en}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
                     <button
                       type="button"

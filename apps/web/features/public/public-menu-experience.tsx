@@ -19,8 +19,23 @@ interface PublicMenuExperienceProps {
   restaurantSlug: string;
 }
 
+function categoryHash(categoryId: string): string {
+  return `category-${categoryId}`;
+}
+
+function readCategoryIdFromHash(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash.startsWith('category-')) {
+    return null;
+  }
+  return hash.slice('category-'.length) || null;
+}
+
 /**
- * Public customer menu: branded layout, sticky categories, product sheet, and local cart.
+ * Public customer menu: category hub first, then full menu deep-linked by hash.
  */
 export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperienceProps) {
   const t = useTranslations('PublicMenu');
@@ -34,6 +49,7 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
   const removeProduct = useCartStore((state) => state.removeProduct);
   const clearCart = useCartStore((state) => state.clear);
 
+  const [view, setView] = useState<'hub' | 'menu'>('hub');
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<PublicProductDto | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -53,6 +69,31 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
   }, [ensureRestaurant, menuQuery.data?.restaurantId]);
 
   useEffect(() => {
+    const applyHash = () => {
+      const categoryId = readCategoryIdFromHash();
+      if (categoryId) {
+        setView('menu');
+        setActiveCategoryId(categoryId);
+        requestAnimationFrame(() => {
+          sectionRefs.current[categoryId]?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        });
+        return;
+      }
+      setView('hub');
+    };
+
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [menuQuery.data]);
+
+  useEffect(() => {
+    if (view !== 'menu') {
+      return;
+    }
     const categories = menuQuery.data?.categories ?? [];
     if (categories.length === 0) {
       return;
@@ -82,7 +123,7 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
     }
 
     return () => observer.disconnect();
-  }, [menuQuery.data]);
+  }, [menuQuery.data, view]);
 
   if (menuQuery.isLoading) {
     return <LoadingState label={t('loading')} />;
@@ -107,6 +148,18 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
     '--brand-secondary': menu.branding.secondaryColor,
     '--brand-accent': menu.branding.accentColor,
   } as CSSProperties;
+
+  function openCategory(categoryId: string) {
+    setView('menu');
+    setActiveCategoryId(categoryId);
+    window.location.hash = categoryHash(categoryId);
+  }
+
+  function backToHub() {
+    setView('hub');
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   return (
     <div className="public-menu" style={brandStyle}>
@@ -135,89 +188,114 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
         </div>
       </header>
 
-      {menu.categories.length > 0 ? (
-        <nav className="category-sticky" aria-label={t('categories')}>
-          <div className="category-sticky-track">
+      {menu.categories.length === 0 ? (
+        <p className="muted public-empty">{t('emptyMenu')}</p>
+      ) : view === 'hub' ? (
+        <section className="category-hub" aria-label={t('categories')}>
+          <h2 className="category-hub-title">{t('chooseCategory')}</h2>
+          <p className="muted category-hub-subtitle">{t('chooseCategoryBody')}</p>
+          <div className="category-hub-grid">
             {menu.categories.map((category) => {
               const label = category.nameI18n[locale] || category.nameI18n.en;
+              const count = category.products.length;
               return (
                 <button
                   key={category.id}
                   type="button"
-                  className={`category-chip ${resolvedActiveCategoryId === category.id ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setActiveCategoryId(category.id);
-                    sectionRefs.current[category.id]?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }}
+                  className="category-hub-card"
+                  onClick={() => openCategory(category.id)}
                 >
-                  {label}
+                  <strong>{label}</strong>
+                  <span className="muted">
+                    {t('itemCount', { count })}
+                  </span>
                 </button>
               );
             })}
           </div>
-        </nav>
+        </section>
       ) : (
-        <p className="muted public-empty">{t('emptyMenu')}</p>
-      )}
-
-      <div className="public-sections">
-        {menu.categories.map((category) => (
-          <section
-            key={category.id}
-            id={`category-${category.id}`}
-            ref={(node) => {
-              sectionRefs.current[category.id] = node;
-            }}
-            className="category-section"
-          >
-            <h2>{category.nameI18n[locale] || category.nameI18n.en}</h2>
-            {category.descriptionI18n ? (
-              <p className="muted">
-                {category.descriptionI18n[locale] || category.descriptionI18n.en}
-              </p>
-            ) : null}
-            <div className="product-grid">
-              {category.products.map((product) => {
-                const productName = product.nameI18n[locale] || product.nameI18n.en;
-                const description =
-                  product.descriptionI18n?.[locale] || product.descriptionI18n?.en;
+        <>
+          <div className="menu-browse-bar">
+            <button type="button" className="button-ghost" onClick={backToHub}>
+              {t('backToCategories')}
+            </button>
+          </div>
+          <nav className="category-sticky" aria-label={t('categories')}>
+            <div className="category-sticky-track">
+              {menu.categories.map((category) => {
+                const label = category.nameI18n[locale] || category.nameI18n.en;
                 return (
                   <button
-                    key={product.id}
+                    key={category.id}
                     type="button"
-                    className="product-card"
-                    onClick={() => {
-                      setSelectedProduct(product);
-                      setSheetOpen(true);
-                    }}
+                    className={`category-chip ${resolvedActiveCategoryId === category.id ? 'is-active' : ''}`}
+                    onClick={() => openCategory(category.id)}
                   >
-                    {product.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={toBrowserMediaUrl(product.imageUrl)}
-                        alt=""
-                        className="product-card-image"
-                      />
-                    ) : (
-                      <div className="product-card-image placeholder" />
-                    )}
-                    <span className="product-card-copy">
-                      <strong>{productName}</strong>
-                      {description ? <span className="muted clamp-2">{description}</span> : null}
-                      <span className="price-tag">
-                        {product.priceAed.toFixed(2)} {product.currency}
-                      </span>
-                    </span>
+                    {label}
                   </button>
                 );
               })}
             </div>
-          </section>
-        ))}
-      </div>
+          </nav>
+
+          <div className="public-sections">
+            {menu.categories.map((category) => (
+              <section
+                key={category.id}
+                id={categoryHash(category.id)}
+                ref={(node) => {
+                  sectionRefs.current[category.id] = node;
+                }}
+                className="category-section"
+              >
+                <h2>{category.nameI18n[locale] || category.nameI18n.en}</h2>
+                {category.descriptionI18n ? (
+                  <p className="muted">
+                    {category.descriptionI18n[locale] || category.descriptionI18n.en}
+                  </p>
+                ) : null}
+                <div className="product-grid">
+                  {category.products.map((product) => {
+                    const productName = product.nameI18n[locale] || product.nameI18n.en;
+                    const description =
+                      product.descriptionI18n?.[locale] || product.descriptionI18n?.en;
+                    return (
+                      <button
+                        key={product.id}
+                        type="button"
+                        className="product-card"
+                        onClick={() => {
+                          setSelectedProduct(product);
+                          setSheetOpen(true);
+                        }}
+                      >
+                        {product.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={toBrowserMediaUrl(product.imageUrl)}
+                            alt=""
+                            className="product-card-image"
+                          />
+                        ) : (
+                          <div className="product-card-image placeholder" />
+                        )}
+                        <span className="product-card-copy">
+                          <strong>{productName}</strong>
+                          {description ? <span className="muted clamp-2">{description}</span> : null}
+                          <span className="price-tag">
+                            {product.priceAed.toFixed(2)} {product.currency}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
 
       <button type="button" className="cart-fab" onClick={() => setCartOpen(true)}>
         <span>{t('cart')}</span>

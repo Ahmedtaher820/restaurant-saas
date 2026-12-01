@@ -41,6 +41,11 @@ export const menuImportOptionsSchema = z
   .object({
     translateMissing: z.boolean().default(true),
     detectProductImages: z.boolean().default(true),
+    /**
+     * When set, every extracted product is assigned to this category name
+     * (AR/EN same label) — use when photographing one menu section at a time.
+     */
+    forcedCategoryName: z.string().trim().min(1).max(120).optional(),
   })
   .strict();
 

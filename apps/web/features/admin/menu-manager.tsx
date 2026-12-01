@@ -202,6 +202,7 @@ export function MenuManager() {
                 <ProductRow
                   key={product.id}
                   product={product}
+                  categories={categories}
                   locale={locale}
                   canEdit={canEdit}
                   onChanged={async (text) => {
@@ -357,17 +358,20 @@ function ProductCreateForm({
 
 function ProductRow({
   product,
+  categories,
   locale,
   canEdit,
   onChanged,
 }: {
   product: ProductDto;
+  categories: CategoryDto[];
   locale: 'ar' | 'en';
   canEdit: boolean;
   onChanged: (message: string) => Promise<void>;
 }) {
   const t = useTranslations('MenuPage');
   const [uploading, setUploading] = useState(false);
+  const [moving, setMoving] = useState(false);
 
   async function onUpload(file: File) {
     setUploading(true);
@@ -414,6 +418,30 @@ function ProductRow({
       </div>
       {canEdit ? (
         <div className="menu-item-actions">
+          <label className="stack" style={{ gap: '0.25rem', minWidth: '11rem' }}>
+            <span className="muted">{t('moveToCategory')}</span>
+            <select
+              value={product.categoryId}
+              disabled={moving}
+              onChange={(event) => {
+                const nextCategoryId = event.target.value;
+                if (nextCategoryId === product.categoryId) {
+                  return;
+                }
+                setMoving(true);
+                void updateProduct(product.id, { categoryId: nextCategoryId })
+                  .then(() => onChanged(t('productMoved')))
+                  .catch((error: Error) => onChanged(error.message))
+                  .finally(() => setMoving(false));
+              }}
+            >
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.nameI18n[locale] || category.nameI18n.en}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className={`file-picker ${uploading ? 'is-disabled' : ''}`}>
             <span>{uploading ? t('uploading') : t('uploadImage')}</span>
             <input

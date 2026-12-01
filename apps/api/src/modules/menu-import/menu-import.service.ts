@@ -574,6 +574,13 @@ export class MenuImportService {
       isCombo?: boolean;
     }>;
   }): Promise<void> {
+    const importRow = await this.prisma.menuImport.findUnique({
+      where: { id: input.importId },
+      select: { options: true },
+    });
+    const options = menuImportOptionsSchema.parse(importRow?.options ?? {});
+    const forcedName = options.forcedCategoryName?.trim() || null;
+
     for (const product of input.products) {
       const nameAr = product.name.ar?.trim() || '';
       const nameEn = product.name.en?.trim() || '';
@@ -581,9 +588,13 @@ export class MenuImportService {
         continue;
       }
 
+      const categoryName = forcedName
+        ? { ar: forcedName, en: forcedName, confidence: 1 }
+        : product.categoryName;
+
       const categoryFingerprint = buildCategoryFingerprint({
-        nameAr: product.categoryName.ar,
-        nameEn: product.categoryName.en,
+        nameAr: categoryName.ar,
+        nameEn: categoryName.en,
       });
 
       const draftCategory = await this.prisma.menuImportDraftCategory.upsert({
@@ -598,10 +609,10 @@ export class MenuImportService {
           restaurantId: input.restaurantId,
           fingerprint: categoryFingerprint,
           nameI18n: {
-            ar: product.categoryName.ar || product.categoryName.en || 'Uncategorized',
-            en: product.categoryName.en || product.categoryName.ar || 'Uncategorized',
+            ar: categoryName.ar || categoryName.en || 'Uncategorized',
+            en: categoryName.en || categoryName.ar || 'Uncategorized',
           },
-          nameConfidence: product.categoryName.confidence,
+          nameConfidence: categoryName.confidence,
           status: MenuImportDraftStatus.DRAFT,
         },
         update: {},
