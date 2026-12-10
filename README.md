@@ -10,6 +10,7 @@ Phases 1–9 are implemented in this monorepo. See `docs/PRODUCTION.md` before t
 
 Architecture docs:
 
+- [`docs/BACKEND_GUIDE.md`](docs/BACKEND_GUIDE.md) — **دليل الـ Backend بالعربية للمبتدئين** (كل الـ endpoints، الداتابيز، Auth، Socket.IO، env، النشر)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DATABASE.md`](docs/DATABASE.md)
 - [`docs/SECURITY.md`](docs/SECURITY.md)
