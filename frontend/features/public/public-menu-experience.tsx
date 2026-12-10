@@ -152,7 +152,11 @@ export function PublicMenuExperience({ restaurantSlug }: PublicMenuExperiencePro
   function openCategory(categoryId: string) {
     setView('menu');
     setActiveCategoryId(categoryId);
-    window.location.hash = categoryHash(categoryId);
+    history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}#${categoryHash(categoryId)}`,
+    );
   }
 
   function backToHub() {
