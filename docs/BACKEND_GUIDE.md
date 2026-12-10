@@ -725,68 +725,89 @@ cp frontend/.env.example frontend/.env
 
 الريبو **واحد** (monorepo). متفصلش الفرونت عن الباك دلوقتي.
 
-**الترتيب الصحيح (مهم):**
+**الترتيب الصحيح (مهم):** Backend + Postgres أولًا → بعدين Vercel → بعدين تحديث CORS برابط الفرونت النهائي.
+
+الملف `frontend/vercel.json` موجود ومطلوب للـ monorepo: يثبت من جذر الريبو ويبني `shared` ثم الفرونت.
 
 ### الخطوة 1 — ارفع الكود على GitHub
 
-ادفع الفرع الرئيسي للريبو على GitHub.
+ادفع `main` إلى `Ahmedtaher820/restaurant-saas`.
 
-### الخطوة 2 — Backend + Database على Railway (أو Render)
+### الخطوة 2 — Backend + Database على Railway (نقرة بنقرة)
 
-1. مشروع جديد ← Deploy from GitHub ← اختار الريبو  
-2. البناء يستخدم `backend/Dockerfile` (انظر `railway.toml`)  
-3. أضف إضافة **PostgreSQL**  
-4. اضبط متغيرات البيئة كحد أدنى:
+1. افتح [railway.app](https://railway.app) وسجّل دخول.  
+2. **New Project** → **Deploy from GitHub** → اختار `restaurant-saas`.  
+3. تأكد إن البناء Docker عبر `backend/Dockerfile` (ملف `railway.toml` جاهز؛ سياق البناء = جذر الريبو).  
+4. **Add Postgres** / Database plugin.  
+5. في Variables للصق القيم دي بالظبط (بدّل الـ placeholders):
 
-| Key | Value |
+| Key | القيمة اللي تدخلها |
 | --- | --- |
-| `DATABASE_URL` | من إضافة Postgres |
-| `DIRECT_URL` | غالبًا نفس الرابط |
-| `JWT_ACCESS_SECRET` | عشوائي ≥ 32 حرف |
-| `QR_PEPPER` | عشوائي ≥ 32 حرف |
-| `CORS_ORIGINS` | `https://YOUR-FRONTEND.vercel.app` |
-| `PUBLIC_APP_URL` | نفس رابط الفرونت |
+| `DATABASE_URL` | رابط Postgres من Railway |
+| `DIRECT_URL` | غالبًا نفس `DATABASE_URL` |
+| `JWT_ACCESS_SECRET` | نص عشوائي ≥ 32 حرف (احفظه — هتستخدمه في Vercel) |
+| `QR_PEPPER` | نص عشوائي تاني ≥ 32 حرف |
+| `CORS_ORIGINS` | `https://YOUR-FRONTEND.vercel.app` (حدّثه بعد ما Vercel يديك اللينك) |
+| `PUBLIC_APP_URL` | نفس رابط Vercel |
 | `AUTH_COOKIE_PATH_PREFIX` | `/backend` |
 | `COOKIE_SECURE` | `true` |
 | `NODE_ENV` | `production` |
 | `MEDIA_PUBLIC_BASE_URL` | `https://YOUR-FRONTEND.vercel.app/backend` |
 | `ORDERS_REALTIME_ENABLED` | `true` |
 
-5. بعد أول نشر، من Shell لمرة واحدة:
+6. بعد أول Deploy، افتح **Shell** (أو one-off) وشغّل:
 
 ```bash
 pnpm db:migrate:deploy
 pnpm --filter @restaurant-saas/prisma seed
 ```
 
-6. انسخ رابط الـ API العام (مثل `https://xxx.up.railway.app`)  
-7. تأكد الصحة: `GET /api/v1/health`
+7. انسخ أصل الـ API العام زي `https://xxx.up.railway.app` (**من غير** `/api/v1`).  
+8. اختبر: `GET https://xxx.up.railway.app/api/v1/health`
 
-**بديل Render:** الملف `render.yaml` جاهز بنفس فكرة الـ Docker + Postgres.
+**بديل Render:** استخدم `render.yaml` (نفس الـ Dockerfile + Postgres) وحط نفس الأسرار في لوحة Render.
 
-### الخطوة 3 — Frontend على Vercel
+### الخطوة 3 — Frontend على Vercel (نقرة بنقرة)
 
-1. Import نفس ريبو GitHub  
-2. **Root Directory** = `frontend`  
-3. Framework = Next.js (يقرأ `frontend/vercel.json`)  
-4. متغيرات:
+1. افتح [vercel.com](https://vercel.com) → **Add New…** → **Project**.  
+2. Import الريبو `Ahmedtaher820/restaurant-saas`.  
+3. جنب **Root Directory** اضغط Edit → اكتب **`frontend`** → Continue.  
+4. Framework Preset: **Next.js** (تلقائي).  
+   `frontend/vercel.json` يضبط:
+   - Install: `cd .. && pnpm install --frozen-lockfile`
+   - Build: يبني `@restaurant-saas/shared` ثم `@restaurant-saas/frontend`
+5. **Environment Variables** (Production و Preview):
 
-| Key | Value |
+| Name | Value بالظبط |
 | --- | --- |
-| `API_INTERNAL_URL` | أصل Railway فقط (من غير `/api/v1`) |
+| `API_INTERNAL_URL` | `https://xxx.up.railway.app` (أصل Railway فقط — **متزودش** `/api/v1`) |
 | `NEXT_PUBLIC_API_BASE_URL` | `/backend` |
-| `NEXT_PUBLIC_APP_URL` | رابط Vercel |
-| `JWT_ACCESS_SECRET` | **نفس** قيمة الـ backend |
+| `NEXT_PUBLIC_APP_URL` | `https://YOUR-APP.vercel.app` (أو الدومين بتاعك) |
+| `NEXT_PUBLIC_WS_URL` | سيبه **فاضي / مش مضبوط** (المتصفح يستخدم `/socket.io` عبر الـ rewrite) |
+| `JWT_ACCESS_SECRET` | **نفس** قيمة Railway حرف بحرف |
 
-5. Deploy  
-6. لو `CORS_ORIGINS` لسه placeholder، رجّع حدّثه على Railway بعد ما تاخد رابط Vercel النهائي
+6. Deploy → انسخ رابط Vercel.  
+7. ارجع Railway وحدّث `CORS_ORIGINS` و `PUBLIC_APP_URL` و `MEDIA_PUBLIC_BASE_URL` بالرابط النهائي، وأعد نشر الـ API لو لزم.
 
 ### الخطوة 4 — دخنة سريعة (Smoke test)
 
 1. افتح `https://YOUR-FRONTEND.vercel.app/ar/login`  
-2. ادخل بحساب الـ seed ثم غيّر الباسورد  
-3. أنشئ طاولة ← نزّل QR ← اعمل طلب  
-4. تأكد إن لوحة الطلبات تتحدث لحظيًا (مسار `/socket.io` عبر الـ proxy)
+2. ادخل `admin@example.com` / `ChangeMeNow!123` ثم غيّر الباسورد فورًا  
+3. أنشئ مطعم + مالك من Super Admin  
+4. أنشئ طاولة ← نزّل QR ← اطلب من الموبايل  
+5. راقب `/ar/admin/orders` (Socket.IO عبر `/socket.io`)
+
+### Checklist مرتب ليك أنت (الحسابات مش هتتتعمل أوتوماتيك)
+
+الـ agent مش بيقدر يعمل حسابات Vercel/Railway عنك. نفّذ بالترتيب:
+
+1. تأكد إن الكود على GitHub (`main`).  
+2. أنشئ مشروع Railway + Postgres → الصق جدول env بتاع الخطوة 2 → Deploy.  
+3. من Shell: `pnpm db:migrate:deploy` ثم الـ seed.  
+4. أنشئ مشروع Vercel → Root Directory = `frontend` → الصق جدول env بتاع الخطوة 3 → Deploy.  
+5. حدّث CORS / PUBLIC_APP_URL / MEDIA على Railway برابط Vercel الحقيقي.  
+6. Login بالـ Super Admin → غيّر الباسورد → أنشئ أول مطعم ومالك.  
+7. (اختياري) Custom domain على Vercel ثم حدّث `NEXT_PUBLIC_APP_URL` و CORS تاني.
 
 ### ليه الـ API مش على Vercel؟
 
@@ -800,7 +821,7 @@ NestJS + Socket.IO + جلسات طويلة أنسب لسيرفر دائم (Railw
 
 لو شغّلت أكثر من نسخة API: لازم sticky sessions أو Redis adapter لـ Socket.IO.
 
-تفاصيل إضافية: [`docs/SHIP.md`](SHIP.md) و [`docs/DEPLOY.md`](DEPLOY.md).
+تفاصيل إضافية: [`docs/SHIP.md`](SHIP.md) و [`docs/DEPLOY.md`](DEPLOY.md) و الـ README.
 
 ---
 
