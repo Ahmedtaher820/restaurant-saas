@@ -34,13 +34,16 @@ jobs:
       COOKIE_SECURE: 'false'
       SEED_SUPERADMIN_EMAIL: admin@example.com
       SEED_SUPERADMIN_PASSWORD: ChangeMeNow!123
+      QR_PEPPER: ci-only-qr-pepper-change-me-32chars!!
+      PUBLIC_APP_URL: http://localhost:3000
+      ORDERS_REALTIME_ENABLED: 'true'
+      CORS_ORIGINS: http://localhost:3000
 
     steps:
       - uses: actions/checkout@v4
 
+      # version comes from package.json "packageManager" (avoid dual version pins)
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:

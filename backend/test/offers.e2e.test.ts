@@ -13,7 +13,6 @@ describe('Offers e2e', () => {
   let ownerCookies: string[] = [];
   let ownerCsrf = '';
   let otherCookies: string[] = [];
-  let otherCsrf = '';
   let productA = '';
   let productB = '';
   let offerId = '';
@@ -111,7 +110,6 @@ describe('Offers e2e', () => {
     ownerCsrf = owner.csrfToken;
     const other = await login(`off-b-${suffix}@example.com`, 'OffB-Pass!123');
     otherCookies = other.cookies;
-    otherCsrf = other.csrfToken;
 
     let csrf = await refreshCsrf(ownerCookies);
     ownerCookies = csrf.cookies;
